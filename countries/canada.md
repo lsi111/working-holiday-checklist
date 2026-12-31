@@ -60,12 +60,14 @@
 
 ## 주요 거주 지역(도시) 비교
 
-| 지역 / 도시 | 교통카드 | 분위기 · 일자리 특징 | 주거 · 날씨 · 생활 팁 |
-| :--- | :--- | :--- | :--- |
-| **밴쿠버 (BC)** | `Compass Card` | 온화한 겨울, 한인 인프라 풍부, 카페/외식/관광 강세 | 가을~봄 잦은 비(`Raincouver`) 방수 재킷 필수, `BC MSP` + `Serving It Right` |
-| **토론토 (ON)** | `PRESTO` | 캐나다 최대 경제·다문화 도시, 사무직·서비스업 폭넓음 | 겨울 혹한·폭설 대비 방한복 필수, `Smart Serve` |
-| **캘거리 · 밴프 (AB)** | `Calgary Transit` | 록키산맥 근접, 리조트/호텔 시즌 일자리 및 상대적으로 낮은 세율 | 건조하고 일교차 큼, `AHCIP` 및 `ProServe` |
-| **몬트리올 (QC)** | `OPUS` | 유럽 감성 문화 도시, 대도시 대비 합리적인 렌트비 | 프랑스어 사용 비중 높음(기초 불어 유리), 겨울 한파 대비 |
+| 지역 / 도시 | 추천 동네 | 참고 주거비 (셰어 1인실) | 교통카드 | 분위기 · 일자리 · 생활 팁 |
+| :--- | :--- | :--- | :--- | :--- |
+| **밴쿠버 (BC)** | Downtown, Mount Pleasant, Burnaby(Metrotown), Kitsilano | 월 CA$900~1,400 | `Compass Card` | 온화한 겨울, 한인 인프라 풍부, 비 잦음, `BC MSP` + `Serving It Right` |
+| **토론토 (ON)** | Downtown, North York, Midtown(Yonge-Eglinton), High Park | 월 CA$850~1,350 | `PRESTO` | 경제·다문화 최대 도시, 겨울 혹한/폭설 대비, `Smart Serve` |
+| **캘거리 · 밴프 (AB)** | Beltline, Kensington, Sunnyside (밴프: Staff Acco) | 월 CA$650~1,050 | `Calgary Transit` | 록키 리조트 시즌 일자리, 주세 없음(5% GST), `AHCIP` + `ProServe` |
+| **몬트리올 (QC)** | Plateau-Mont-Royal, Mile End, NDG, Downtown | 월 CA$600~950 | `OPUS` | 유럽 감성·합리적 렌트비, **기초 프랑스어 유리**, 겨울 한파 |
+
+> *참고 주거비는 셰어하우스 1인실 기준 대략적 참고 범위이며, 시기·위치·유틸리티 포함 여부에 따라 달라질 수 있습니다.*
 
 ---
 

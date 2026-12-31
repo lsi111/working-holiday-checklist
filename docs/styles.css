@@ -435,11 +435,42 @@ a:hover {
   gap: 4px 14px;
 }
 
+.region-details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  border: 1px solid color-mix(in srgb, var(--teal-border) 70%, transparent);
+  font-size: 0.8rem;
+}
+
+.region-detail-item {
+  min-width: 0;
+  word-break: keep-all;
+}
+
+.region-detail-item.full {
+  grid-column: 1 / -1;
+}
+
 .region-tip {
   font-size: 0.8rem;
   color: var(--text-secondary);
   padding-top: 4px;
   border-top: 1px dashed var(--teal-border);
+}
+
+.region-disclaimer {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 600px) {
+  .region-details-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* Dashboard Grid */

@@ -5,7 +5,7 @@
 
 워킹홀리데이 **출국 준비(D-90 ~ D-Day)부터 짐 싸기, 현지 초기 정착, 귀국 정리까지** 한 번에 관리할 수 있는 체크리스트 & 국가별 핵심 가이드 레포지토리입니다.
 
-전 국가 공통 항목과 주요 6개국(**호주·캐나다·일본·뉴질랜드·영국·독일**) 핵심 절차를 모두 담았으며, **마크다운 문서**와 **브라우저에서 바로 체크할 수 있는 인터랙티브 웹 앱** 두 가지 형태로 제공합니다.
+전 국가 공통 항목과 주요 9개국(**호주·캐나다·일본·뉴질랜드·영국·독일·아일랜드·프랑스·스페인**) 핵심 절차, 그리고 **36개 주요 도시/지역의 추천 동네·참고 주거비·일자리·생활 팁**을 모두 담았습니다. **마크다운 문서**와 **브라우저에서 바로 체크할 수 있는 인터랙티브 웹 앱** 두 가지 형태로 제공합니다.
 
 > [!IMPORTANT]
 > 비자 신청 기간, 쿼터(모집 인원), 수수료, 보험 요건, 거주 등록 규정은 수시로 변경될 수 있습니다. 실제 신청·출국 전 반드시 각국 **대사관·이민성·외교부 워킹홀리데이 인포센터**의 최신 공식 공지를 확인하세요.
@@ -48,6 +48,9 @@
 | 뉴질랜드 (New Zealand) | [`countries/new-zealand.md`](./countries/new-zealand.md) | 연간 쿼터 온라인 신청, X-ray 신체검사, IRD 번호, 은행 계좌, 중고차 WOF/REGO |
 | 영국 (UK) | [`countries/uk.md`](./countries/uk.md) | YMS 추첨/신청, IHS 의료비, eVisa & Share Code, NIN, 은행 계좌 |
 | 독일 (Germany) | [`countries/germany.md`](./countries/germany.md) | 대사관 신청·재정증명·보험, 14일 이내 Anmeldung, Wohnungsgeberbestätigung, Steuer-ID |
+| 아일랜드 (Ireland) | [`countries/ireland.md`](./countries/ireland.md) | WHA, IRP 등록, PPSN, Emergency Tax 해제, Leap Card, Daft.ie 주거난 주의 |
+| 프랑스 (France) | [`countries/france.md`](./countries/france.md) | VVT, France-Visas, RIB, Sécurité Sociale, 주택보험 의무, Préavis 해지 |
+| 스페인 (Spain) | [`countries/spain.md`](./countries/spain.md) | Movilidad Juvenil, 아포스티유·무공제 보험, Empadronamiento, NIE/TIE, NUSS |
 
 ---
 
@@ -73,7 +76,10 @@ working-holiday-checklist/
 │   ├── japan.md
 │   ├── new-zealand.md
 │   ├── uk.md
-│   └── germany.md
+│   ├── germany.md
+│   ├── ireland.md
+│   ├── france.md
+│   └── spain.md
 └── docs/                    # GitHub Pages 정적 웹 앱 (빌드 불필요)
     ├── index.html
     ├── styles.css

@@ -57,12 +57,14 @@
 
 ## 주요 거주 지역(도시) 비교
 
-| 지역 / 도시 | 교통권 | 분위기 · 일자리 특징 | 주거 · 날씨 · 생활 팁 |
-| :--- | :--- | :--- | :--- |
-| **베를린** | `BVG` / `Deutschlandticket` | 자유로운 예술·스타트업 문화, 영어만으로 가능한 환경 다수 | **Anmeldung 예약(Termin) & WG 구하기 경쟁 매우 치열**, 사기 주의 |
-| **뮌헨** | `MVV` / `Deutschlandticket` | 치안 최상위, 대기업·알프스 근교 접근성 우수 | 독일에서 렌트비가 가장 비싼 편, 보증금(`Kaution`) 예산 넉넉히 |
-| **프랑크푸르트** | `RMV` / `Deutschlandticket` | 금융·교통 허브, 한국 직항·유럽 이동 및 한인 인프라 우수 | 국제적 분위기, 중앙역 주변 일부 구역 야간 안전 유의 |
-| **함부르크** | `HVV` / `Deutschlandticket` | 항구·미디어 도시, 세련되고 여유로운 북부 분위기 | 비·바람이 잦아 방수 재킷/튼튼한 우산 필수 |
+| 지역 / 도시 | 추천 동네 | 참고 주거비 (WG 1인실) | 교통권 | 분위기 · 일자리 · 생활 팁 |
+| :--- | :--- | :--- | :--- | :--- |
+| **베를린** | Kreuzberg, Neukölln, Friedrichshain, Prenzlauer Berg, Charlottenburg | 월 €550~€950 | `BVG` / `Deutschlandticket` | 자유로운 예술·스타트업, 영어 환경 다수, **Anmeldung·WG 사기 주의** |
+| **뮌헨** | Schwabing, Maxvorstadt, Giesing, Haidhausen, Sendling | 월 €750~€1,250 | `MVV` / `Deutschlandticket` | 치안 최상위·알프스 근교, **독일 최고 렌트비**, 보증금 여유 필요 |
+| **프랑크푸르트** | Bornheim, Sachsenhausen, Nordend, Bockenheim | 월 €550~€900 | `RMV` / `Deutschlandticket` | 금융·교통 허브, 한국 직항·한인 인프라 우수, 중앙역 야간 유의 |
+| **함부르크** | Eimsbüttel, Altona, Sternschanze, Winterhude | 월 €550~€920 | `HVV` / `Deutschlandticket` | 세련된 항구·미디어 도시, 비·바람 잦아 방수 의류 필수 |
+
+> *참고 주거비는 WG(셰어하우스) 1인실 기준 대략적 참고 범위이며, 시기·도시 내 위치·Warmmiete(공과금 포함) 여부에 따라 다릅니다.*
 
 ---
 

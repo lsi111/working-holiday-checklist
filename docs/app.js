@@ -290,21 +290,25 @@
     }
 
     regionInfoEl.hidden = false;
-    const meta = document.createElement("div");
-    meta.className = "region-meta";
+    const grid = document.createElement("div");
+    grid.className = "region-details-grid";
 
-    const addMeta = (label, value) => {
-      const span = document.createElement("span");
+    const addDetail = (label, value, isFull) => {
+      if (!value) return;
+      const cell = document.createElement("div");
+      cell.className = "region-detail-item" + (isFull ? " full" : "");
       const strong = document.createElement("strong");
-      strong.textContent = label + " ";
-      span.appendChild(strong);
-      span.appendChild(document.createTextNode(value));
-      meta.appendChild(span);
+      strong.textContent = label + ": ";
+      cell.appendChild(strong);
+      cell.appendChild(document.createTextNode(value));
+      grid.appendChild(cell);
     };
 
-    addMeta("교통:", r.transit);
-    addMeta("생활비:", r.livingCost);
-    addMeta("날씨:", r.weather);
+    addDetail("교통카드", r.transit, false);
+    addDetail("참고 주거비", r.rentRange ? r.rentRange + " (" + r.livingCost + ")" : r.livingCost, false);
+    addDetail("날씨", r.weather, false);
+    addDetail("주요 일자리", r.jobHint, false);
+    addDetail("추천 동네", r.neighborhoods, true);
 
     const summary = document.createElement("div");
     summary.textContent = r.summary;
@@ -316,9 +320,14 @@
     tip.appendChild(tipStrong);
     tip.appendChild(document.createTextNode(r.tip));
 
-    regionInfoEl.appendChild(meta);
+    const disclaimer = document.createElement("div");
+    disclaimer.className = "region-disclaimer";
+    disclaimer.textContent = "* 참고 주거비는 셰어하우스 1인실 기준 대략적 참고 범위이며 시기·위치·공과금 포함 여부에 따라 달라집니다.";
+
+    regionInfoEl.appendChild(grid);
     regionInfoEl.appendChild(summary);
     regionInfoEl.appendChild(tip);
+    regionInfoEl.appendChild(disclaimer);
   }
 
   function renderDday() {

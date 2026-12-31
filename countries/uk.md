@@ -57,12 +57,14 @@
 
 ## 주요 거주 지역(도시) 비교
 
-| 지역 / 도시 | 교통카드 | 분위기 · 일자리 특징 | 주거 · 날씨 · 생활 팁 |
-| :--- | :--- | :--- | :--- |
-| **런던** | `Oyster` / Contactless | 일자리·문화·네트워크 압도적 1위 | Zone별 교통비·렌트비 매우 높음, 스마트폰 날치기/소매치기 각별 주의 |
-| **맨체스터 · 리버풀** | `Bee Network` / Contactless | 런던 대비 저렴한 렌트비, 활기찬 북부 대도시 | 비가 잦음, 축구/음악 문화 풍부, 교통비 부담 낮음 |
-| **에든버러 (스코틀랜드)** | `Ridacard` / Contactless | 고풍스러운 분위기, 관광·호스피탈리티 활발 | 바람 강하고 겨울 해가 매우 짧음, **8월 프린지 시즌 숙소난** 주의 |
-| **브라이튼 · 남부 해안** | 버스 패스 / Contactless | 런던 근교(기차 접근), 개방적이고 여유로운 해변 도시 | 런던 통근 가능하나 기차비 확인 필요, 여름 관광 성수기 활발 |
+| 지역 / 도시 | 추천 동네 | 참고 주거비 (플랫 1인실) | 교통카드 | 분위기 · 일자리 · 생활 팁 |
+| :--- | :--- | :--- | :--- | :--- |
+| **런던** | New Malden(한인), Stratford, Hackney, Shepherd's Bush, Camden | 월 £800~£1,400 | `Oyster` / Contactless | 일자리·문화 압도적, Zone별 교통비/렌트 높음, **소매치기 주의** |
+| **맨체스터 · 리버풀** | Northern Quarter, Didsbury, Salford Quays, Fallowfield | 월 £500~£800 | `Bee Network` / Contactless | 합리적 렌트, 활기찬 북부 대도시, 축구/음악 풍부 |
+| **에든버러 (스코틀랜드)** | Leith, Marchmont, Bruntsfield, New Town | 월 £550~£880 | `Ridacard` / Contactless | 고풍스러운 분위기·관광 활발, **8월 프린지 숙소난** 주의 |
+| **브라이튼 · 남부 해안** | Hove, Kemptown, North Laine, Preston Park | 월 £600~£950 | 버스 패스 / Contactless | 런던 기차 접근, 여유로운 해변 도시, `Railcard` 확인 |
+
+> *참고 주거비는 플랫 셰어 1인실 기준 대략적 참고 범위이며, Zone·시즌·Council Tax/빌 포함 여부에 따라 크게 다릅니다.*
 
 ---
 
