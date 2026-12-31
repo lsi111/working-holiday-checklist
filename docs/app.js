@@ -2,6 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "wh_checklist_v1";
+  const VALID_TABS = ["checklist", "explore", "budget"];
   const DATA = window.WH_DATA;
 
   const DEFAULT_STATE = {
@@ -9,6 +10,7 @@
     region: "all",
     customCity: "",
     departureDate: "",
+    activeTab: "checklist",
     checked: {},
     customItems: [],
     collapsedPhases: {},
@@ -36,16 +38,70 @@
 
   const TILE_LIGHT = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
   const TILE_DARK = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-  const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
+  const TILE_ATTR =
+    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
 
   // Elements
-  const countryPillsEl = document.getElementById("countryPills");
-  const countryInfoEl = document.getElementById("countryInfo");
-  const headerContextEl = document.getElementById("headerContext");
+  const quickCountrySelectEl = document.getElementById("quickCountrySelect");
+  const quickRegionSelectEl = document.getElementById("quickRegionSelect");
+  const progressPercentEl = document.getElementById("progressPercent");
+  const progressCountEl = document.getElementById("progressCount");
+  const requiredCountEl = document.getElementById("requiredCount");
+  const progressRingCircleEl = document.getElementById("progressRingCircle");
+  const departureDateEl = document.getElementById("departureDate");
+  const ddayBadgeEl = document.getElementById("ddayBadge");
+  const ddaySubEl = document.getElementById("ddaySub");
+  const jumpBudgetBtn = document.getElementById("jumpBudgetBtn");
+  const budgetTotalTextEl = document.getElementById("budgetTotalText");
+  const budgetPaidTextEl = document.getElementById("budgetPaidText");
+  const budgetDiffBadgeEl = document.getElementById("budgetDiffBadge");
+
+  const mainTabButtons = document.querySelectorAll(".main-tab");
+  const tabTodoBadgeEl = document.getElementById("tabTodoBadge");
+  const tabDestBadgeEl = document.getElementById("tabDestBadge");
+  const tabBudgetBadgeEl = document.getElementById("tabBudgetBadge");
+  const tabChecklistEl = document.getElementById("tabChecklist");
+  const tabExploreEl = document.getElementById("tabExplore");
+  const tabBudgetEl = document.getElementById("tabBudget");
+
   const compareCountriesBtn = document.getElementById("compareCountriesBtn");
+  const exploreCompareBtn = document.getElementById("exploreCompareBtn");
   const compareModalEl = document.getElementById("compareModal");
   const closeCompareModalBtn = document.getElementById("closeCompareModalBtn");
   const compareTableWrapEl = document.getElementById("compareTableWrap");
+  const manageMenuBtn = document.getElementById("manageMenuBtn");
+  const manageMenuEl = document.getElementById("manageMenu");
+  const shareLinkBtn = document.getElementById("shareLinkBtn");
+  const copyMdBtn = document.getElementById("copyMdBtn");
+  const exportJsonBtn = document.getElementById("exportJsonBtn");
+  const importJsonInput = document.getElementById("importJsonInput");
+  const printBtn = document.getElementById("printBtn");
+  const resetBtn = document.getElementById("resetBtn");
+  const themeToggleBtn = document.getElementById("themeToggle");
+
+  const phaseNavEl = document.getElementById("phaseNav");
+  const expandAllBtn = document.getElementById("expandAllBtn");
+  const collapseAllBtn = document.getElementById("collapseAllBtn");
+  const toggleAllTipsBtn = document.getElementById("toggleAllTipsBtn");
+  const nextUpSubtitleEl = document.getElementById("nextUpSubtitle");
+  const nextUpPhaseTagEl = document.getElementById("nextUpPhaseTag");
+  const nextUpListEl = document.getElementById("nextUpList");
+  const searchInputEl = document.getElementById("searchInput");
+  const statusButtons = document.querySelectorAll(".status-filters .chip");
+  const requiredOnlyEl = document.getElementById("requiredOnly");
+  const toggleAddBtn = document.getElementById("toggleAddBtn");
+  const addItemPanelEl = document.getElementById("addItemPanel");
+  const customItemForm = document.getElementById("customItemForm");
+  const customPhaseEl = document.getElementById("customPhase");
+  const customTitleEl = document.getElementById("customTitle");
+  const customTipEl = document.getElementById("customTip");
+  const customRequiredEl = document.getElementById("customRequired");
+  const phasesContainerEl = document.getElementById("phasesContainer");
+  const emptyStateEl = document.getElementById("emptyState");
+  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+
+  const countryPillsEl = document.getElementById("countryPills");
+  const countryInfoEl = document.getElementById("countryInfo");
   const regionSectionEl = document.getElementById("regionSection");
   const regionPillsEl = document.getElementById("regionPills");
   const customCityWrapEl = document.getElementById("customCityWrap");
@@ -55,43 +111,10 @@
   const resetMapViewBtn = document.getElementById("resetMapViewBtn");
   const regionMapEl = document.getElementById("regionMap");
   const regionInfoEl = document.getElementById("regionInfo");
-  const progressPercentEl = document.getElementById("progressPercent");
-  const progressCountEl = document.getElementById("progressCount");
-  const requiredCountEl = document.getElementById("requiredCount");
-  const progressBarTrackEl = document.getElementById("progressBarTrack");
-  const progressBarFillEl = document.getElementById("progressBarFill");
-  const progressRingCircleEl = document.getElementById("progressRingCircle");
-  const progressRingLabelEl = document.getElementById("progressRingLabel");
-  const departureDateEl = document.getElementById("departureDate");
-  const ddayBadgeEl = document.getElementById("ddayBadge");
-  const ddaySubEl = document.getElementById("ddaySub");
-  const searchInputEl = document.getElementById("searchInput");
-  const statusButtons = document.querySelectorAll(".status-filters .chip");
-  const requiredOnlyEl = document.getElementById("requiredOnly");
-  const expandAllBtn = document.getElementById("expandAllBtn");
-  const collapseAllBtn = document.getElementById("collapseAllBtn");
-  const toggleAllTipsBtn = document.getElementById("toggleAllTipsBtn");
-  const shareLinkBtn = document.getElementById("shareLinkBtn");
-  const copyMdBtn = document.getElementById("copyMdBtn");
-  const exportJsonBtn = document.getElementById("exportJsonBtn");
-  const importJsonInput = document.getElementById("importJsonInput");
-  const printBtn = document.getElementById("printBtn");
-  const resetBtn = document.getElementById("resetBtn");
-  const customItemForm = document.getElementById("customItemForm");
-  const customPhaseEl = document.getElementById("customPhase");
-  const customTitleEl = document.getElementById("customTitle");
-  const customTipEl = document.getElementById("customTip");
-  const customRequiredEl = document.getElementById("customRequired");
-  const phaseNavEl = document.getElementById("phaseNav");
-  const phasesContainerEl = document.getElementById("phasesContainer");
-  const emptyStateEl = document.getElementById("emptyState");
-  const clearFiltersBtn = document.getElementById("clearFiltersBtn");
-  const scrollTopBtn = document.getElementById("scrollTopBtn");
-  const themeToggleBtn = document.getElementById("themeToggle");
-  const toastEl = document.getElementById("toast");
-  const budgetTotalTextEl = document.getElementById("budgetTotalText");
-  const budgetPaidTextEl = document.getElementById("budgetPaidText");
-  const budgetDiffBadgeEl = document.getElementById("budgetDiffBadge");
+
+  const budgetPanelTotalEl = document.getElementById("budgetPanelTotal");
+  const budgetPanelPaidEl = document.getElementById("budgetPanelPaid");
+  const budgetPanelDiffEl = document.getElementById("budgetPanelDiff");
   const budgetProofBoxEl = document.getElementById("budgetProofBox");
   const myBudgetInputEl = document.getElementById("myBudgetInput");
   const budgetPaidPercentEl = document.getElementById("budgetPaidPercent");
@@ -103,59 +126,10 @@
   const customExpenseTitleEl = document.getElementById("customExpenseTitle");
   const customExpenseAmountEl = document.getElementById("customExpenseAmount");
 
-  function normalizeBudgetState(raw) {
-    if (!raw || typeof raw !== "object") {
-      return { myBudget: "", paid: {}, customAmounts: {}, customExpenses: [] };
-    }
-    const groups = Array.isArray(DATA.budgetGroups) ? DATA.budgetGroups : [];
-    return {
-      myBudget: raw.myBudget === "" || raw.myBudget == null ? "" : String(Math.max(0, Math.round(Number(raw.myBudget) || 0))),
-      paid: raw.paid && typeof raw.paid === "object" ? raw.paid : {},
-      customAmounts: raw.customAmounts && typeof raw.customAmounts === "object" ? raw.customAmounts : {},
-      customExpenses: Array.isArray(raw.customExpenses)
-        ? raw.customExpenses
-            .filter((it) => it && typeof it.title === "string" && groups.some((g) => g.id === it.group))
-            .map((it) => ({
-              id: typeof it.id === "string" && it.id ? it.id : "exp-c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
-              group: it.group,
-              title: it.title.slice(0, 60),
-              amount: Math.max(0, Math.round(Number(it.amount) || 0)),
-            }))
-        : [],
-    };
-  }
+  const scrollTopBtn = document.getElementById("scrollTopBtn");
+  const toastEl = document.getElementById("toast");
 
-  function loadState() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { ...DEFAULT_STATE, budget: normalizeBudgetState(null) };
-      const parsed = JSON.parse(raw);
-      const country = isValidCountry(parsed.country) ? parsed.country : "common";
-      const region = isValidRegion(country, parsed.region) ? parsed.region : "all";
-      return {
-        country,
-        region,
-        customCity: typeof parsed.customCity === "string" ? parsed.customCity.slice(0, 40) : "",
-        departureDate: typeof parsed.departureDate === "string" ? parsed.departureDate : "",
-        checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
-        customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
-        collapsedPhases: parsed.collapsedPhases && typeof parsed.collapsedPhases === "object" ? parsed.collapsedPhases : {},
-        theme: parsed.theme === "dark" ? "dark" : "light",
-        budget: normalizeBudgetState(parsed.budget),
-      };
-    } catch {
-      return { ...DEFAULT_STATE, budget: normalizeBudgetState(null) };
-    }
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      showToast("저장 공간이 부족해 변경사항을 저장하지 못했습니다.");
-    }
-  }
-
+  // State helpers
   function isValidCountry(id) {
     return DATA.countries.some((c) => c.id === id);
   }
@@ -183,11 +157,115 @@
     return r ? r.shortName : "";
   }
 
+  function normalizeBudgetState(raw) {
+    if (!raw || typeof raw !== "object") {
+      return { myBudget: "", paid: {}, customAmounts: {}, customExpenses: [] };
+    }
+    const groups = Array.isArray(DATA.budgetGroups) ? DATA.budgetGroups : [];
+    return {
+      myBudget:
+        raw.myBudget === "" || raw.myBudget == null
+          ? ""
+          : String(Math.max(0, Math.round(Number(raw.myBudget) || 0))),
+      paid: raw.paid && typeof raw.paid === "object" ? raw.paid : {},
+      customAmounts:
+        raw.customAmounts && typeof raw.customAmounts === "object" ? raw.customAmounts : {},
+      customExpenses: Array.isArray(raw.customExpenses)
+        ? raw.customExpenses
+            .filter(
+              (it) =>
+                it && typeof it.title === "string" && groups.some((g) => g.id === it.group)
+            )
+            .map((it) => ({
+              id:
+                typeof it.id === "string" && it.id
+                  ? it.id
+                  : "exp-c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+              group: it.group,
+              title: it.title.slice(0, 60),
+              amount: Math.max(0, Math.round(Number(it.amount) || 0)),
+            }))
+        : [],
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { ...DEFAULT_STATE, budget: normalizeBudgetState(null) };
+      const parsed = JSON.parse(raw);
+      const country = isValidCountry(parsed.country) ? parsed.country : "common";
+      const region = isValidRegion(country, parsed.region) ? parsed.region : "all";
+      const activeTab = VALID_TABS.includes(parsed.activeTab) ? parsed.activeTab : "checklist";
+      return {
+        country,
+        region,
+        customCity: typeof parsed.customCity === "string" ? parsed.customCity.slice(0, 40) : "",
+        departureDate: typeof parsed.departureDate === "string" ? parsed.departureDate : "",
+        activeTab,
+        checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
+        customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
+        collapsedPhases:
+          parsed.collapsedPhases && typeof parsed.collapsedPhases === "object"
+            ? parsed.collapsedPhases
+            : {},
+        theme: parsed.theme === "dark" ? "dark" : "light",
+        budget: normalizeBudgetState(parsed.budget),
+      };
+    } catch {
+      return { ...DEFAULT_STATE, budget: normalizeBudgetState(null) };
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      showToast("저장 공간이 부족해 변경사항을 저장하지 못했습니다.");
+    }
+  }
+
+  function showToast(message) {
+    toastEl.textContent = message;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2400);
+  }
+
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    updateMapTiles();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  // Strip redundant bracket prefixes so badges and titles stay clean
+  function cleanDisplayTitle(item) {
+    if (item.isCustom) return item.title;
+    return String(item.title || "").replace(
+      /^\[(호주|캐나다|일본|뉴질랜드|영국|독일|아일랜드|프랑스|스페인|선택)\]\s*/,
+      ""
+    );
+  }
+
   function getActiveItems() {
     const baseItems = DATA.items.filter((item) => {
       if (item.country === "common") return true;
       if (state.country === "common" || item.country !== state.country) return false;
-      if (item.region) return state.region !== "all" && state.region !== "custom" && item.region === state.region;
+      if (item.region) {
+        return (
+          state.region !== "all" &&
+          state.region !== "custom" &&
+          item.region === state.region
+        );
+      }
       return true;
     });
     const custom = state.customItems.map((item) => ({
@@ -203,18 +281,303 @@
     return [...baseItems, ...custom];
   }
 
-  function applyTheme() {
-    document.documentElement.setAttribute("data-theme", state.theme);
-    updateMapTiles();
+  function getDepartureDiffDays() {
+    if (!state.departureDate) return null;
+    const [y, m, d] = state.departureDate.split("-").map(Number);
+    if (!y || !m || !d) return null;
+    const target = new Date(y, m - 1, d);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((target - today) / (1000 * 60 * 60 * 24));
   }
 
-  function escapeHtml(str) {
-    return String(str)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#39;");
+  function getRecommendedPhaseId() {
+    const diff = getDepartureDiffDays();
+    if (diff === null) return "d90";
+    if (diff > 60) return "d90";
+    if (diff > 30) return "d60";
+    if (diff > 7) return "d30";
+    if (diff >= 0) return "d7";
+    if (diff >= -14) return "arrival";
+    return "living-home";
+  }
+
+  // Tabs
+  function setActiveTab(tabId, skipSave) {
+    const target = VALID_TABS.includes(tabId) ? tabId : "checklist";
+    state.activeTab = target;
+    if (!skipSave) saveState();
+
+    tabChecklistEl.hidden = target !== "checklist";
+    tabExploreEl.hidden = target !== "explore";
+    tabBudgetEl.hidden = target !== "budget";
+
+    mainTabButtons.forEach((btn) => {
+      const active = btn.dataset.tab === target;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    if (target === "explore") {
+      renderRegionMap();
+    }
+  }
+
+  // Quick Selectors (Overview Strip)
+  function renderQuickSelectors() {
+    quickCountrySelectEl.textContent = "";
+    DATA.countries.forEach((c) => {
+      const opt = document.createElement("option");
+      opt.value = c.id;
+      opt.textContent = c.flag + " " + c.name;
+      quickCountrySelectEl.appendChild(opt);
+    });
+    quickCountrySelectEl.value = state.country;
+
+    const c = getCountryObj(state.country);
+    const regions = Array.isArray(c.regions) ? c.regions : [];
+    quickRegionSelectEl.textContent = "";
+
+    if (state.country === "common" || regions.length === 0) {
+      const opt = document.createElement("option");
+      opt.value = "all";
+      opt.textContent = "전체 지역";
+      quickRegionSelectEl.appendChild(opt);
+      quickRegionSelectEl.disabled = true;
+    } else {
+      quickRegionSelectEl.disabled = false;
+      const allOpt = document.createElement("option");
+      allOpt.value = "all";
+      allOpt.textContent = "지역 전체 / 미정";
+      quickRegionSelectEl.appendChild(allOpt);
+      regions.forEach((r) => {
+        const opt = document.createElement("option");
+        opt.value = r.id;
+        opt.textContent = r.shortName;
+        quickRegionSelectEl.appendChild(opt);
+      });
+      const customOpt = document.createElement("option");
+      customOpt.value = "custom";
+      customOpt.textContent = state.customCity.trim() || "직접 입력";
+      quickRegionSelectEl.appendChild(customOpt);
+      quickRegionSelectEl.value = state.region;
+    }
+
+    const regionLabel = getRegionLabel();
+    tabDestBadgeEl.textContent =
+      state.country === "common" ? "공통" : regionLabel || c.name;
+  }
+
+  // D-Day & Progress
+  function renderDday() {
+    departureDateEl.value = state.departureDate;
+    ddayBadgeEl.className = "dday-badge";
+    const diffDays = getDepartureDiffDays();
+
+    if (diffDays === null) {
+      ddayBadgeEl.textContent = "미정";
+      ddaySubEl.textContent = "날짜를 고르면 단계를 추천합니다";
+      return;
+    }
+
+    if (diffDays > 0) {
+      ddayBadgeEl.textContent = "D-" + diffDays;
+      ddayBadgeEl.classList.add("upcoming");
+      if (diffDays > 60) ddaySubEl.textContent = "지금은 비자·여권·예산 단계";
+      else if (diffDays > 30) ddaySubEl.textContent = "지금은 항공·숙소·보험 단계";
+      else if (diffDays > 7) ddaySubEl.textContent = "지금은 서류·통신·정리 단계";
+      else ddaySubEl.textContent = "지금은 최종 점검·짐 싸기 단계";
+    } else if (diffDays === 0) {
+      ddayBadgeEl.textContent = "D-Day";
+      ddayBadgeEl.classList.add("today");
+      ddaySubEl.textContent = "출국일입니다! 안전한 여정 되세요";
+    } else {
+      ddayBadgeEl.textContent = "D+" + Math.abs(diffDays);
+      ddayBadgeEl.classList.add("past");
+      ddaySubEl.textContent = "현지 " + (Math.abs(diffDays) + 1) + "일차 생활 중";
+    }
+  }
+
+  function renderProgress() {
+    const items = getActiveItems();
+    const total = items.length;
+    const done = items.filter((item) => Boolean(state.checked[item.id])).length;
+    const todo = Math.max(0, total - done);
+    const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    const reqItems = items.filter((item) => item.required);
+    const reqDone = reqItems.filter((item) => Boolean(state.checked[item.id])).length;
+
+    progressPercentEl.textContent = percent + "%";
+    progressCountEl.textContent = done + "/" + total;
+    requiredCountEl.textContent = "필수 " + reqDone + "/" + reqItems.length;
+    tabTodoBadgeEl.textContent = String(todo);
+
+    if (progressRingCircleEl) {
+      const circumference = 125.66;
+      progressRingCircleEl.style.strokeDashoffset = String(
+        circumference * (1 - percent / 100)
+      );
+      progressRingCircleEl.classList.toggle("complete", percent === 100);
+    }
+
+    if (prevProgressPercent !== null && prevProgressPercent < 100 && percent === 100 && total > 0) {
+      showToast("축하합니다! 선택한 체크리스트를 100% 완료했습니다!");
+    }
+    prevProgressPercent = percent;
+  }
+
+  // Next Up Top 3
+  function renderNextUp() {
+    const items = getActiveItems();
+    const recPhaseId = getRecommendedPhaseId();
+    const phaseMap = {};
+    DATA.phases.forEach((p, idx) => {
+      phaseMap[p.id] = { phase: p, idx };
+    });
+
+    const uncheckedReq = items.filter((it) => it.required && !state.checked[it.id]);
+    const recIdx = phaseMap[recPhaseId] ? phaseMap[recPhaseId].idx : 0;
+
+    // Sort: recommended phase first, then upcoming phases, then earlier phases
+    uncheckedReq.sort((a, b) => {
+      const ia = phaseMap[a.phaseId] ? phaseMap[a.phaseId].idx : 99;
+      const ib = phaseMap[b.phaseId] ? phaseMap[b.phaseId].idx : 99;
+      const pa = ia === recIdx ? -1 : ia > recIdx ? ia : 100 + ia;
+      const pb = ib === recIdx ? -1 : ib > recIdx ? ib : 100 + ib;
+      return pa - pb;
+    });
+
+    const top3 = uncheckedReq.slice(0, 3);
+    const recPhase = phaseMap[recPhaseId] ? phaseMap[recPhaseId].phase : null;
+
+    if (recPhase && state.departureDate) {
+      nextUpPhaseTagEl.hidden = false;
+      nextUpPhaseTagEl.textContent = "집중: " + recPhase.title.split("·")[0].trim();
+      nextUpSubtitleEl.textContent = "설정한 출국일 기준으로 먼저 챙길 필수 항목입니다.";
+    } else {
+      nextUpPhaseTagEl.hidden = true;
+      nextUpSubtitleEl.textContent = "미완료 필수 항목 중 먼저 챙기면 좋은 3가지입니다.";
+    }
+
+    nextUpListEl.textContent = "";
+    if (top3.length === 0) {
+      const doneDiv = document.createElement("li");
+      doneDiv.className = "next-up-empty";
+      doneDiv.textContent = "🎉 모든 필수 항목을 완료했습니다!";
+      nextUpListEl.appendChild(doneDiv);
+      return;
+    }
+
+    top3.forEach((item) => {
+      const li = document.createElement("li");
+      const label = document.createElement("label");
+      label.className = "next-up-item";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = false;
+      cb.addEventListener("change", () => {
+        state.checked[item.id] = true;
+        saveState();
+        renderProgress();
+        renderNextUp();
+        renderPhases();
+      });
+
+      const text = document.createElement("span");
+      text.className = "next-up-text";
+      text.textContent = cleanDisplayTitle(item);
+
+      const phaseTag = document.createElement("span");
+      phaseTag.className = "next-up-phase";
+      const pInfo = phaseMap[item.phaseId];
+      phaseTag.textContent = pInfo ? pInfo.phase.title.split("·")[0].trim() : "";
+
+      label.appendChild(cb);
+      label.appendChild(text);
+      label.appendChild(phaseTag);
+      li.appendChild(label);
+      nextUpListEl.appendChild(li);
+    });
+  }
+
+  // Country & Region Map Explorer
+  function renderCountryPills() {
+    countryPillsEl.textContent = "";
+    DATA.countries.forEach((c) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "country-pill" + (state.country === c.id ? " active" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", state.country === c.id ? "true" : "false");
+      btn.textContent = c.flag + " " + c.name;
+      btn.addEventListener("click", () => selectCountry(c.id));
+      countryPillsEl.appendChild(btn);
+    });
+  }
+
+  function selectCountry(countryId) {
+    if (state.country !== countryId) {
+      state.country = countryId;
+      state.region = "all";
+      state.customCity = "";
+      saveState();
+      renderAll();
+    }
+  }
+
+  function selectRegion(regionId) {
+    state.region = regionId;
+    saveState();
+    renderQuickSelectors();
+    renderRegionSection();
+    renderBudgetSection();
+    renderProgress();
+    renderNextUp();
+    renderPhases();
+  }
+
+  function renderCountryInfo() {
+    const c = getCountryObj(state.country);
+    countryInfoEl.textContent = "";
+
+    const meta = document.createElement("div");
+    meta.className = "country-meta";
+    const addMeta = (label, value) => {
+      const span = document.createElement("span");
+      const strong = document.createElement("strong");
+      strong.textContent = label + " ";
+      span.appendChild(strong);
+      span.appendChild(document.createTextNode(value));
+      meta.appendChild(span);
+    };
+    addMeta("비자:", c.visa);
+    addMeta("전압:", c.voltage);
+    addMeta("긴급전화:", c.emergency);
+
+    const links = document.createElement("div");
+    links.className = "country-links";
+    const officialLink = document.createElement("a");
+    officialLink.href = c.officialUrl;
+    officialLink.target = "_blank";
+    officialLink.rel = "noopener noreferrer";
+    officialLink.textContent = c.officialLabel + " ↗";
+    const docLink = document.createElement("a");
+    docLink.href = c.docUrl;
+    docLink.target = "_blank";
+    docLink.rel = "noopener noreferrer";
+    docLink.textContent = "상세 가이드 ↗";
+    links.appendChild(officialLink);
+    links.appendChild(docLink);
+
+    const summary = document.createElement("div");
+    summary.style.width = "100%";
+    summary.textContent = c.summary;
+
+    countryInfoEl.appendChild(meta);
+    countryInfoEl.appendChild(links);
+    countryInfoEl.appendChild(summary);
   }
 
   function ensureMap() {
@@ -236,9 +599,7 @@
   function updateMapTiles() {
     if (!mapInstance || typeof window.L === "undefined") return;
     const url = state.theme === "dark" ? TILE_DARK : TILE_LIGHT;
-    if (tileLayer) {
-      mapInstance.removeLayer(tileLayer);
-    }
+    if (tileLayer) mapInstance.removeLayer(tileLayer);
     tileLayer = window.L.tileLayer(url, {
       attribution: TILE_ATTR,
       maxZoom: 18,
@@ -252,8 +613,7 @@
       .filter((r) => Array.isArray(r.coords) && r.coords.length === 2)
       .map((r) => r.coords);
     if (coords.length > 1) {
-      const bounds = window.L.latLngBounds(coords);
-      mapInstance.fitBounds(bounds, { padding: [46, 46], maxZoom: 6 });
+      mapInstance.fitBounds(window.L.latLngBounds(coords), { padding: [46, 46], maxZoom: 6 });
     } else if (coords.length === 1) {
       mapInstance.setView(coords[0], c.mapView ? c.mapView.zoom : 6);
     } else if (c.mapView) {
@@ -262,25 +622,22 @@
   }
 
   function renderRegionMap() {
+    if (state.activeTab !== "explore") return;
     const c = getCountryObj(state.country);
     const regions = Array.isArray(c.regions) ? c.regions : [];
-
-    if (!regionMapWrapEl || state.country === "common" || regions.length === 0) {
-      return;
-    }
+    if (!regionMapWrapEl || state.country === "common" || regions.length === 0) return;
 
     const map = ensureMap();
     if (!map) return;
-
     regionMapWrapEl.hidden = false;
 
     const selectedObj = getRegionObj(state.country, state.region);
     if (selectedObj) {
-      regionMapTitleEl.textContent = c.name + " · " + selectedObj.shortName + " 위치 표시 중";
+      regionMapTitleEl.textContent = c.name + " · " + selectedObj.shortName + " 위치";
     } else if (state.region === "custom" && state.customCity.trim()) {
-      regionMapTitleEl.textContent = c.name + " 주요 도시 지도 (직접 입력: " + state.customCity.trim() + ")";
+      regionMapTitleEl.textContent = c.name + " 지도 (직접 입력: " + state.customCity.trim() + ")";
     } else {
-      regionMapTitleEl.textContent = c.name + " 주요 거주 도시 지도 — 핀을 클릭해 선택하세요";
+      regionMapTitleEl.textContent = c.name + " 주요 도시 — 핀을 클릭해 선택";
     }
 
     markerLayer.clearLayers();
@@ -325,16 +682,8 @@
 
       marker.bindPopup(popupEl, { closeButton: false, offset: [0, -8] });
       marker.on("click", () => {
-        if (state.region !== r.id) {
-          state.region = r.id;
-          saveState();
-          renderRegionSection();
-          renderBudgetSection();
-          renderProgress();
-          renderPhases();
-        } else {
-          marker.openPopup();
-        }
+        if (state.region !== r.id) selectRegion(r.id);
+        else marker.openPopup();
       });
 
       markersByRegionId[r.id] = marker;
@@ -351,98 +700,10 @@
         if (markersByRegionId[selectedObj.id]) {
           markersByRegionId[selectedObj.id].openPopup();
         }
-      } else if (countryChanged || state.region === "all" || state.region === "custom") {
+      } else {
         fitCountryBounds(c, regions);
       }
     });
-  }
-
-  function showToast(message) {
-    toastEl.textContent = message;
-    toastEl.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toastEl.classList.remove("show");
-    }, 2400);
-  }
-
-  function renderCountryPills() {
-    countryPillsEl.textContent = "";
-    DATA.countries.forEach((c) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "country-pill" + (state.country === c.id ? " active" : "");
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", state.country === c.id ? "true" : "false");
-
-      const flagSpan = document.createElement("span");
-      flagSpan.textContent = c.flag;
-      flagSpan.setAttribute("aria-hidden", "true");
-
-      const nameSpan = document.createElement("span");
-      nameSpan.textContent = c.name;
-
-      btn.appendChild(flagSpan);
-      btn.appendChild(nameSpan);
-      btn.addEventListener("click", () => {
-        if (state.country !== c.id) {
-          state.country = c.id;
-          state.region = "all";
-          state.customCity = "";
-          saveState();
-          renderAll();
-        }
-      });
-
-      countryPillsEl.appendChild(btn);
-    });
-  }
-
-  function renderCountryInfo() {
-    const c = getCountryObj(state.country);
-    countryInfoEl.textContent = "";
-
-    const meta = document.createElement("div");
-    meta.className = "country-meta";
-
-    const addMeta = (label, value) => {
-      const span = document.createElement("span");
-      const strong = document.createElement("strong");
-      strong.textContent = label + " ";
-      span.appendChild(strong);
-      span.appendChild(document.createTextNode(value));
-      meta.appendChild(span);
-    };
-
-    addMeta("비자:", c.visa);
-    addMeta("전압:", c.voltage);
-    addMeta("긴급전화:", c.emergency);
-
-    const summary = document.createElement("div");
-    summary.style.width = "100%";
-    summary.textContent = c.summary;
-
-    const links = document.createElement("div");
-    links.className = "country-links";
-
-    const officialLink = document.createElement("a");
-    officialLink.href = c.officialUrl;
-    officialLink.target = "_blank";
-    officialLink.rel = "noopener noreferrer";
-    officialLink.textContent = c.officialLabel + " ↗";
-
-    const docLink = document.createElement("a");
-    docLink.href = c.docUrl;
-    docLink.target = "_blank";
-    docLink.rel = "noopener noreferrer";
-    docLink.textContent = "상세 마크다운 가이드 ↗";
-
-    links.appendChild(officialLink);
-    links.appendChild(docLink);
-
-    countryInfoEl.appendChild(meta);
-    countryInfoEl.appendChild(links);
-    countryInfoEl.appendChild(summary);
   }
 
   function renderRegionSection() {
@@ -464,14 +725,7 @@
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", state.region === id ? "true" : "false");
       btn.textContent = label;
-      btn.addEventListener("click", () => {
-        state.region = id;
-        saveState();
-        renderRegionSection();
-        renderBudgetSection();
-        renderProgress();
-        renderPhases();
-      });
+      btn.addEventListener("click", () => selectRegion(id));
       regionPillsEl.appendChild(btn);
     };
 
@@ -485,51 +739,87 @@
     }
 
     regionInfoEl.textContent = "";
+
     if (state.region === "all") {
-      regionInfoEl.hidden = true;
+      const heading = document.createElement("h4");
+      heading.className = "region-card-title";
+      heading.textContent = c.name + " 추천 거주 도시 비교";
+      const desc = document.createElement("div");
+      desc.textContent = "아래 도시나 지도 핀을 클릭하면 추천 동네·주거비·맞춤 체크리스트가 열립니다.";
+      const list = document.createElement("div");
+      list.className = "quick-city-grid";
+      regions.forEach((r) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "quick-city-btn";
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = r.name;
+        const rentSpan = document.createElement("span");
+        rentSpan.className = "quick-city-rent";
+        rentSpan.textContent = r.rentRange || r.livingCost;
+        btn.appendChild(nameSpan);
+        btn.appendChild(rentSpan);
+        btn.addEventListener("click", () => selectRegion(r.id));
+        list.appendChild(btn);
+      });
+      const disc = document.createElement("div");
+      disc.className = "region-disclaimer";
+      disc.textContent = "* 참고 주거비는 셰어하우스 1인실 기준 대략적 참고 범위입니다.";
+      regionInfoEl.appendChild(heading);
+      regionInfoEl.appendChild(desc);
+      regionInfoEl.appendChild(list);
+      regionInfoEl.appendChild(disc);
       renderRegionMap();
       return;
     }
 
     if (state.region === "custom") {
-      regionInfoEl.hidden = false;
-      const customName = state.customCity.trim();
+      const heading = document.createElement("h4");
+      heading.className = "region-card-title";
+      heading.textContent = c.name + " · " + (state.customCity.trim() || "직접 입력 도시");
       const text = document.createElement("div");
-      text.textContent = customName
-        ? c.name + " · " + customName + " 기준으로 공통 및 " + c.name + " 체크리스트를 관리합니다."
-        : "도시/지역명을 입력하면 체크리스트 요약과 마크다운 복사 시 함께 표시됩니다.";
+      text.textContent =
+        "입력한 도시명이 상단 요약 바와 마크다운 복사 시 함께 표시되며, 공통 + " +
+        c.name +
+        " 체크리스트가 적용됩니다.";
+      const cta = document.createElement("button");
+      cta.type = "button";
+      cta.className = "btn btn-primary btn-sm";
+      cta.textContent = "체크리스트로 이동 →";
+      cta.addEventListener("click", () => setActiveTab("checklist"));
+      regionInfoEl.appendChild(heading);
       regionInfoEl.appendChild(text);
+      regionInfoEl.appendChild(cta);
       renderRegionMap();
       return;
     }
 
     const r = getRegionObj(state.country, state.region);
     if (!r) {
-      regionInfoEl.hidden = true;
       renderRegionMap();
       return;
     }
 
-    regionInfoEl.hidden = false;
+    const heading = document.createElement("h4");
+    heading.className = "region-card-title";
+    heading.textContent = r.name;
+
     const grid = document.createElement("div");
     grid.className = "region-details-grid";
-
-    const addDetail = (label, value, isFull) => {
+    const addDetail = (label, value) => {
       if (!value) return;
       const cell = document.createElement("div");
-      cell.className = "region-detail-item" + (isFull ? " full" : "");
       const strong = document.createElement("strong");
       strong.textContent = label + ": ";
       cell.appendChild(strong);
       cell.appendChild(document.createTextNode(value));
       grid.appendChild(cell);
     };
-
-    addDetail("교통카드", r.transit, false);
-    addDetail("참고 주거비", r.rentRange ? r.rentRange + " (" + r.livingCost + ")" : r.livingCost, false);
-    addDetail("날씨", r.weather, false);
-    addDetail("주요 일자리", r.jobHint, false);
-    addDetail("추천 동네", r.neighborhoods, true);
+    addDetail("교통카드", r.transit);
+    addDetail("참고 주거비", r.rentRange ? r.rentRange + " (" + r.livingCost + ")" : r.livingCost);
+    addDetail("날씨", r.weather);
+    addDetail("주요 일자리", r.jobHint);
+    addDetail("추천 동네", r.neighborhoods);
 
     const summary = document.createElement("div");
     summary.textContent = r.summary;
@@ -541,505 +831,32 @@
     tip.appendChild(tipStrong);
     tip.appendChild(document.createTextNode(r.tip));
 
+    const cta = document.createElement("button");
+    cta.type = "button";
+    cta.className = "btn btn-primary btn-sm";
+    cta.textContent = r.shortName + " 맞춤 체크리스트 보기 →";
+    cta.addEventListener("click", () => setActiveTab("checklist"));
+
     const disclaimer = document.createElement("div");
     disclaimer.className = "region-disclaimer";
-    disclaimer.textContent = "* 참고 주거비는 셰어하우스 1인실 기준 대략적 참고 범위이며 시기·위치·공과금 포함 여부에 따라 달라집니다.";
+    disclaimer.textContent = "* 참고 주거비는 셰어 1인실 기준 대략적 참고 범위이며 시기·위치에 따라 다릅니다.";
 
+    regionInfoEl.appendChild(heading);
     regionInfoEl.appendChild(grid);
     regionInfoEl.appendChild(summary);
     regionInfoEl.appendChild(tip);
+    regionInfoEl.appendChild(cta);
     regionInfoEl.appendChild(disclaimer);
     renderRegionMap();
   }
 
-  function renderDday() {
-    departureDateEl.value = state.departureDate;
-    ddayBadgeEl.className = "dday-badge";
-
-    if (!state.departureDate) {
-      ddayBadgeEl.textContent = "날짜 선택";
-      ddaySubEl.textContent = "출국일을 설정하면 남은 일수를 자동으로 계산합니다.";
-      return;
-    }
-
-    const [y, m, d] = state.departureDate.split("-").map(Number);
-    if (!y || !m || !d) {
-      ddayBadgeEl.textContent = "날짜 오류";
-      return;
-    }
-
-    const target = new Date(y, m - 1, d);
-    const now = new Date();
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
-
-    if (diffDays > 0) {
-      ddayBadgeEl.textContent = "D-" + diffDays;
-      ddayBadgeEl.classList.add("upcoming");
-      if (diffDays >= 60) ddaySubEl.textContent = "비자 신청·여권·예산 준비에 집중할 시기입니다.";
-      else if (diffDays >= 30) ddaySubEl.textContent = "항공권·초기 숙소·보험·카드 발급을 점검하세요.";
-      else if (diffDays >= 7) ddaySubEl.textContent = "서류 백업·휴대폰 유지·국내 정리를 마무리하세요.";
-      else ddaySubEl.textContent = "출국이 코앞이에요! 기내 서류와 수하물을 최종 확인하세요.";
-    } else if (diffDays === 0) {
-      ddayBadgeEl.textContent = "D-Day";
-      ddayBadgeEl.classList.add("today");
-      ddaySubEl.textContent = "드디어 출국날입니다! 안전한 워홀 되세요.";
-    } else {
-      ddayBadgeEl.textContent = "D+" + Math.abs(diffDays);
-      ddayBadgeEl.classList.add("past");
-      ddaySubEl.textContent = "현지 생활 " + (Math.abs(diffDays) + 1) + "일차입니다. 초기 정착 항목을 챙겨보세요!";
-    }
-  }
-
-  function renderHeaderContext() {
-    if (!headerContextEl) return;
-    const c = getCountryObj(state.country);
-    const regionLabel = getRegionLabel();
-    const items = getActiveItems();
-    const done = items.filter((item) => Boolean(state.checked[item.id])).length;
-    const pct = items.length > 0 ? Math.round((done / items.length) * 100) : 0;
-    const parts = [c.flag + " " + c.name];
-    if (regionLabel) parts.push(regionLabel);
-    parts.push(pct + "%");
-    headerContextEl.textContent = parts.join(" · ");
-    headerContextEl.hidden = false;
-  }
-
-  function renderProgress() {
-    const items = getActiveItems();
-    const total = items.length;
-    const done = items.filter((item) => Boolean(state.checked[item.id])).length;
-    const percent = total > 0 ? Math.round((done / total) * 100) : 0;
-
-    const reqItems = items.filter((item) => item.required);
-    const reqDone = reqItems.filter((item) => Boolean(state.checked[item.id])).length;
-
-    progressPercentEl.textContent = percent + "%";
-    progressCountEl.textContent = done + " / " + total + " 완료";
-    requiredCountEl.textContent = reqDone + " / " + reqItems.length;
-    progressBarFillEl.style.width = percent + "%";
-    progressBarTrackEl.setAttribute("aria-valuenow", String(percent));
-
-    if (progressRingCircleEl && progressRingLabelEl) {
-      const circumference = 150.8;
-      progressRingCircleEl.style.strokeDashoffset = String(circumference * (1 - percent / 100));
-      progressRingCircleEl.classList.toggle("complete", percent === 100);
-      progressRingLabelEl.textContent = percent + "%";
-    }
-
-    if (prevProgressPercent !== null && prevProgressPercent < 100 && percent === 100 && total > 0) {
-      showToast("축하합니다! 선택한 체크리스트를 100% 완료했습니다!");
-    }
-    prevProgressPercent = percent;
-    renderHeaderContext();
-  }
-
-  function populateCustomPhaseSelect() {
-    customPhaseEl.textContent = "";
-    DATA.phases.forEach((p) => {
-      const opt = document.createElement("option");
-      opt.value = p.id;
-      opt.textContent = p.title;
-      customPhaseEl.appendChild(opt);
-    });
-  }
-
-  function matchesFilters(item) {
-    const isChecked = Boolean(state.checked[item.id]);
-    if (filterStatus === "todo" && isChecked) return false;
-    if (filterStatus === "done" && !isChecked) return false;
-    if (requiredOnly && !item.required) return false;
-
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      const hay = (item.title + " " + (item.tip || "")).toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  }
-
-  function createChevronSvg() {
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "2.2");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    svg.setAttribute("class", "chevron");
-    svg.setAttribute("aria-hidden", "true");
-    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-    path.setAttribute("d", "m6 9 6 6 6-6");
-    svg.appendChild(path);
-    return svg;
-  }
-
-  function renderPhases() {
-    const allActiveItems = getActiveItems();
-    const countryMap = {};
-    DATA.countries.forEach((c) => {
-      countryMap[c.id] = c;
-    });
-
-    phasesContainerEl.textContent = "";
-    if (phaseNavEl) phaseNavEl.textContent = "";
-    let visiblePhaseCount = 0;
-
-    DATA.phases.forEach((phase) => {
-      const phaseAll = allActiveItems.filter((item) => item.phaseId === phase.id);
-      const phaseVisible = phaseAll.filter(matchesFilters);
-
-      if (phaseVisible.length === 0) return;
-      visiblePhaseCount++;
-
-      const doneCount = phaseAll.filter((item) => Boolean(state.checked[item.id])).length;
-      const isComplete = phaseAll.length > 0 && doneCount === phaseAll.length;
-      const phasePct = phaseAll.length > 0 ? Math.round((doneCount / phaseAll.length) * 100) : 0;
-      const isCollapsed = Boolean(state.collapsedPhases[phase.id]) && !searchQuery.trim();
-
-      const card = document.createElement("article");
-      card.id = "phase-" + phase.id;
-      card.className = "phase-card" + (isCollapsed ? " collapsed" : "");
-
-      let navPill = null;
-      let navCountSpan = null;
-      if (phaseNavEl) {
-        navPill = document.createElement("button");
-        navPill.type = "button";
-        navPill.className = "phase-nav-pill" + (isComplete ? " done" : "");
-        const shortTitle = phase.title.split("·")[0].trim();
-        const iconSpan = document.createElement("span");
-        iconSpan.textContent = phase.icon;
-        iconSpan.setAttribute("aria-hidden", "true");
-        const labelSpan = document.createElement("span");
-        labelSpan.textContent = shortTitle;
-        navCountSpan = document.createElement("span");
-        navCountSpan.className = "phase-nav-count";
-        navCountSpan.textContent = doneCount + "/" + phaseAll.length;
-        navPill.appendChild(iconSpan);
-        navPill.appendChild(labelSpan);
-        navPill.appendChild(navCountSpan);
-        navPill.addEventListener("click", () => {
-          if (state.collapsedPhases[phase.id]) {
-            state.collapsedPhases[phase.id] = false;
-            saveState();
-            card.classList.remove("collapsed");
-            header.setAttribute("aria-expanded", "true");
-          }
-          card.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
-        phaseNavEl.appendChild(navPill);
-      }
-
-      const header = document.createElement("button");
-      header.type = "button";
-      header.className = "phase-header";
-      header.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
-
-      const titleGroup = document.createElement("div");
-      titleGroup.className = "phase-title-group";
-
-      const icon = document.createElement("div");
-      icon.className = "phase-icon";
-      icon.setAttribute("aria-hidden", "true");
-      icon.textContent = phase.icon;
-
-      const textWrap = document.createElement("div");
-      const h2 = document.createElement("h2");
-      h2.className = "phase-title";
-      h2.textContent = phase.title;
-
-      const desc = document.createElement("p");
-      desc.className = "phase-desc";
-      desc.textContent = phase.description;
-
-      textWrap.appendChild(h2);
-      textWrap.appendChild(desc);
-      titleGroup.appendChild(icon);
-      titleGroup.appendChild(textWrap);
-
-      const right = document.createElement("div");
-      right.className = "phase-right";
-
-      const badge = document.createElement("span");
-      badge.className = "phase-badge" + (isComplete ? " complete" : "");
-      badge.textContent = doneCount + " / " + phaseAll.length;
-
-      right.appendChild(badge);
-      right.appendChild(createChevronSvg());
-
-      header.appendChild(titleGroup);
-      header.appendChild(right);
-
-      header.addEventListener("click", () => {
-        state.collapsedPhases[phase.id] = !state.collapsedPhases[phase.id];
-        saveState();
-        card.classList.toggle("collapsed");
-        header.setAttribute("aria-expanded", card.classList.contains("collapsed") ? "false" : "true");
-      });
-
-      const miniBar = document.createElement("div");
-      miniBar.className = "phase-mini-bar";
-      const miniFill = document.createElement("div");
-      miniFill.className = "phase-mini-fill" + (isComplete ? " complete" : "");
-      miniFill.style.width = phasePct + "%";
-      miniBar.appendChild(miniFill);
-
-      const list = document.createElement("ul");
-      list.className = "phase-list";
-
-      phaseVisible.forEach((item) => {
-        const isChecked = Boolean(state.checked[item.id]);
-        const li = document.createElement("li");
-        li.className = "check-item" + (isChecked ? " checked" : "");
-
-        const itemMain = document.createElement("div");
-        itemMain.className = "item-main";
-
-        const label = document.createElement("label");
-        label.className = "item-label";
-
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.className = "item-checkbox";
-        checkbox.checked = isChecked;
-        checkbox.addEventListener("change", () => {
-          state.checked[item.id] = checkbox.checked;
-          if (!checkbox.checked) delete state.checked[item.id];
-          saveState();
-          renderProgress();
-          li.classList.toggle("checked", checkbox.checked);
-
-          // Update phase counter badge, mini bar, and quick nav pill
-          const newDone = phaseAll.filter((it) => Boolean(state.checked[it.id])).length;
-          const newDoneAll = newDone === phaseAll.length;
-          const newPct = phaseAll.length > 0 ? Math.round((newDone / phaseAll.length) * 100) : 0;
-          badge.textContent = newDone + " / " + phaseAll.length;
-          badge.classList.toggle("complete", newDoneAll);
-          miniFill.style.width = newPct + "%";
-          miniFill.classList.toggle("complete", newDoneAll);
-          if (navPill && navCountSpan) {
-            navCountSpan.textContent = newDone + "/" + phaseAll.length;
-            navPill.classList.toggle("done", newDoneAll);
-          }
-
-          if (filterStatus !== "all") {
-            renderPhases();
-          }
-        });
-
-        const content = document.createElement("div");
-        content.className = "item-content";
-
-        const titleRow = document.createElement("div");
-        titleRow.className = "item-title-row";
-
-        const reqBadge = document.createElement("span");
-        reqBadge.className = "badge " + (item.required ? "badge-required" : "badge-optional");
-        reqBadge.textContent = item.required ? "필수" : "선택";
-        titleRow.appendChild(reqBadge);
-
-        if (item.isCustom) {
-          const customBadge = document.createElement("span");
-          customBadge.className = "badge badge-custom";
-          customBadge.textContent = "내 항목";
-          titleRow.appendChild(customBadge);
-        } else if (item.region && countryMap[item.country]) {
-          const rObj = getRegionObj(item.country, item.region);
-          const rBadge = document.createElement("span");
-          rBadge.className = "badge badge-region";
-          rBadge.textContent = rObj ? rObj.shortName : countryMap[item.country].name;
-          titleRow.appendChild(rBadge);
-        } else if (item.country !== "common" && countryMap[item.country]) {
-          const cBadge = document.createElement("span");
-          cBadge.className = "badge badge-country";
-          cBadge.textContent = countryMap[item.country].name;
-          titleRow.appendChild(cBadge);
-        }
-
-        const titleSpan = document.createElement("span");
-        titleSpan.className = "item-title";
-        titleSpan.textContent = item.title;
-        titleRow.appendChild(titleSpan);
-
-        content.appendChild(titleRow);
-        label.appendChild(checkbox);
-        label.appendChild(content);
-
-        const actions = document.createElement("div");
-        actions.className = "item-actions";
-
-        let tipEl = null;
-        if (item.tip && item.tip.trim()) {
-          const tipBtn = document.createElement("button");
-          tipBtn.type = "button";
-          const isOpen = openTips.has(item.id);
-          tipBtn.className = "mini-btn" + (isOpen ? " active" : "");
-          tipBtn.textContent = isOpen ? "팁 닫기" : "팁";
-          tipBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
-
-          tipEl = document.createElement("div");
-          tipEl.className = "item-tip";
-          tipEl.textContent = item.tip;
-          tipEl.hidden = !isOpen;
-
-          tipBtn.addEventListener("click", () => {
-            const nowOpen = !openTips.has(item.id);
-            if (nowOpen) openTips.add(item.id);
-            else openTips.delete(item.id);
-            tipEl.hidden = !nowOpen;
-            tipBtn.classList.toggle("active", nowOpen);
-            tipBtn.textContent = nowOpen ? "팁 닫기" : "팁";
-            tipBtn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
-          });
-
-          actions.appendChild(tipBtn);
-        }
-
-        if (item.isCustom) {
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "mini-btn delete";
-          delBtn.textContent = "삭제";
-          delBtn.addEventListener("click", () => {
-            state.customItems = state.customItems.filter((c) => c.id !== item.id);
-            delete state.checked[item.id];
-            openTips.delete(item.id);
-            saveState();
-            renderProgress();
-            renderPhases();
-            showToast("추가 항목을 삭제했습니다.");
-          });
-          actions.appendChild(delBtn);
-        }
-
-        itemMain.appendChild(label);
-        itemMain.appendChild(actions);
-        li.appendChild(itemMain);
-        if (tipEl) li.appendChild(tipEl);
-        list.appendChild(li);
-      });
-
-      card.appendChild(header);
-      card.appendChild(miniBar);
-      card.appendChild(list);
-      phasesContainerEl.appendChild(card);
-    });
-
-    if (phaseNavEl) {
-      phaseNavEl.hidden = visiblePhaseCount === 0;
-    }
-    emptyStateEl.hidden = visiblePhaseCount > 0;
-    updateToggleTipsButton();
-  }
-
-  function updateToggleTipsButton() {
-    if (!toggleAllTipsBtn) return;
-    const tipIds = getActiveItems().filter((it) => it.tip && it.tip.trim()).map((it) => it.id);
-    const allOpen = tipIds.length > 0 && tipIds.every((id) => openTips.has(id));
-    toggleAllTipsBtn.textContent = allOpen ? "팁 모두 접기" : "팁 모두 펼치기";
-  }
-
-  function openCompareModal() {
-    if (!compareModalEl || !compareTableWrapEl) return;
-    compareTableWrapEl.textContent = "";
-
-    const table = document.createElement("table");
-    table.className = "compare-table";
-
-    const thead = document.createElement("thead");
-    const hRow = document.createElement("tr");
-    ["국가 · 비자", "예상 총 자금*", "잔고증명 참고*", "대표 도시", "전압 · 긴급전화"].forEach((label) => {
-      const th = document.createElement("th");
-      th.textContent = label;
-      hRow.appendChild(th);
-    });
-    thead.appendChild(hRow);
-    table.appendChild(thead);
-
-    const tbody = document.createElement("tbody");
-    DATA.countries
-      .filter((c) => c.id !== "common")
-      .forEach((c) => {
-        const tr = document.createElement("tr");
-        if (state.country === c.id) tr.className = "active";
-
-        const tdCountry = document.createElement("td");
-        tdCountry.className = "compare-country-cell";
-        tdCountry.textContent = c.flag + " " + c.name;
-        const visaSub = document.createElement("div");
-        visaSub.style.fontSize = "0.73rem";
-        visaSub.style.fontWeight = "500";
-        visaSub.style.color = "var(--text-muted)";
-        visaSub.textContent = c.visa;
-        tdCountry.appendChild(visaSub);
-
-        const defaultTotal = c.budget && c.budget.defaults
-          ? Object.values(c.budget.defaults).reduce((s, n) => s + n, 0)
-          : 0;
-        const tdTotal = document.createElement("td");
-        tdTotal.textContent = "약 " + formatManwon(defaultTotal);
-
-        const tdProof = document.createElement("td");
-        tdProof.textContent = c.budget && c.budget.proofOfFunds ? c.budget.proofOfFunds.replace(/\s*\([^)]*확인[^)]*\)/g, "") : "-";
-
-        const tdCities = document.createElement("td");
-        tdCities.textContent = (c.regions || []).map((r) => r.shortName).join(", ");
-
-        const tdMeta = document.createElement("td");
-        tdMeta.textContent = c.voltage + " / " + c.emergency;
-
-        tr.appendChild(tdCountry);
-        tr.appendChild(tdTotal);
-        tr.appendChild(tdProof);
-        tr.appendChild(tdCities);
-        tr.appendChild(tdMeta);
-
-        tr.addEventListener("click", () => {
-          state.country = c.id;
-          state.region = "all";
-          state.customCity = "";
-          saveState();
-          renderAll();
-          closeCompareModal();
-          showToast(c.flag + " " + c.name + " 체크리스트로 전환했습니다.");
-        });
-
-        tbody.appendChild(tr);
-      });
-
-    table.appendChild(tbody);
-    compareTableWrapEl.appendChild(table);
-    compareModalEl.hidden = false;
-  }
-
-  function closeCompareModal() {
-    if (compareModalEl) compareModalEl.hidden = true;
-  }
-
-  function shareCurrentLink() {
-    const params = new URLSearchParams();
-    if (state.country && state.country !== "common") {
-      params.set("country", state.country);
-      if (state.region && state.region !== "all" && state.region !== "custom") {
-        params.set("region", state.region);
-      }
-    }
-    const qs = params.toString();
-    const url = window.location.origin + window.location.pathname + (qs ? "?" + qs : "");
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard
-        .writeText(url)
-        .then(() => showToast("현재 국가·도시 선택 링크를 복사했습니다!"))
-        .catch(() => fallbackCopy(url));
-    } else {
-      fallbackCopy(url);
-    }
-  }
-
+  // Budget & Expenses
   function getDefaultExpenseAmount(cat) {
     const c = getCountryObj(state.country);
-    const base = c.budget && c.budget.defaults && typeof c.budget.defaults[cat.id] === "number" ? c.budget.defaults[cat.id] : 0;
+    const base =
+      c.budget && c.budget.defaults && typeof c.budget.defaults[cat.id] === "number"
+        ? c.budget.defaults[cat.id]
+        : 0;
     const r = getRegionObj(state.country, state.region);
     if (cat.scalable && r && typeof r.costMultiplier === "number") {
       return Math.max(0, Math.round((base * r.costMultiplier) / 5) * 5);
@@ -1085,7 +902,6 @@
   }
 
   function populateCustomExpenseGroupSelect() {
-    if (!customExpenseGroupEl) return;
     customExpenseGroupEl.textContent = "";
     (DATA.budgetGroups || []).forEach((g) => {
       const opt = document.createElement("option");
@@ -1103,22 +919,33 @@
 
     budgetTotalTextEl.textContent = formatManwon(total);
     budgetPaidTextEl.textContent = formatManwon(paid);
+    budgetPanelTotalEl.textContent = formatManwon(total);
+    budgetPanelPaidEl.textContent = formatManwon(paid);
     budgetPaidPercentEl.textContent = pct + "%";
     budgetProgressFillEl.style.width = pct + "%";
+    tabBudgetBadgeEl.textContent = pct + "%";
 
-    const myVal = state.budget.myBudget === "" ? null : Math.max(0, Math.round(Number(state.budget.myBudget) || 0));
-    if (myVal === null) {
-      budgetDiffBadgeEl.hidden = true;
-    } else {
-      const diff = myVal - total;
-      budgetDiffBadgeEl.hidden = false;
-      budgetDiffBadgeEl.className = "budget-diff-badge " + (diff >= 0 ? "ok" : "short");
-      budgetDiffBadgeEl.textContent = diff >= 0 ? "여유 +" + formatManwon(diff) : "부족 " + formatManwon(Math.abs(diff));
-    }
+    const myVal =
+      state.budget.myBudget === ""
+        ? null
+        : Math.max(0, Math.round(Number(state.budget.myBudget) || 0));
+
+    [budgetDiffBadgeEl, budgetPanelDiffEl].forEach((badge) => {
+      if (myVal === null) {
+        badge.hidden = true;
+      } else {
+        const diff = myVal - total;
+        badge.hidden = false;
+        badge.className = "budget-diff-badge " + (diff >= 0 ? "ok" : "short");
+        badge.textContent =
+          diff >= 0
+            ? "여유 +" + formatManwon(diff)
+            : "부족 " + formatManwon(Math.abs(diff));
+      }
+    });
   }
 
   function renderBudgetSection() {
-    if (!budgetListEl) return;
     const c = getCountryObj(state.country);
     const bInfo = c.budget || {};
 
@@ -1140,10 +967,9 @@
     }
 
     const items = getAllBudgetItems();
-    const groups = DATA.budgetGroups || [];
     budgetListEl.textContent = "";
 
-    groups.forEach((g) => {
+    (DATA.budgetGroups || []).forEach((g) => {
       const groupItems = items.filter((it) => it.group === g.id);
       if (groupItems.length === 0) return;
       const groupTotal = groupItems.reduce((sum, it) => sum + it.amount, 0);
@@ -1183,13 +1009,15 @@
         textWrap.className = "budget-row-text";
         const titleLine = document.createElement("div");
         titleLine.className = "budget-row-title-line";
-        const badge = document.createElement("span");
-        badge.className = "badge " + (it.isCustom ? "badge-custom" : it.required ? "badge-required" : "badge-optional");
-        badge.textContent = it.isCustom ? "추가" : it.required ? "필수" : "선택";
+        if (it.isCustom || it.required) {
+          const badge = document.createElement("span");
+          badge.className = "badge " + (it.isCustom ? "badge-custom" : "badge-required");
+          badge.textContent = it.isCustom ? "추가" : "필수";
+          titleLine.appendChild(badge);
+        }
         const titleSpan = document.createElement("span");
         titleSpan.className = "budget-row-title";
         titleSpan.textContent = it.title;
-        titleLine.appendChild(badge);
         titleLine.appendChild(titleSpan);
         textWrap.appendChild(titleLine);
 
@@ -1259,17 +1087,409 @@
     updateBudgetSummary();
   }
 
-  function renderAll() {
-    applyTheme();
-    renderCountryPills();
-    renderCountryInfo();
-    renderRegionSection();
-    renderBudgetSection();
-    renderDday();
-    renderProgress();
-    renderPhases();
+  // Checklist Phases
+  function populateCustomPhaseSelect() {
+    customPhaseEl.textContent = "";
+    DATA.phases.forEach((p) => {
+      const opt = document.createElement("option");
+      opt.value = p.id;
+      opt.textContent = p.title;
+      customPhaseEl.appendChild(opt);
+    });
   }
 
+  function matchesFilters(item) {
+    const isChecked = Boolean(state.checked[item.id]);
+    if (filterStatus === "todo" && isChecked) return false;
+    if (filterStatus === "done" && !isChecked) return false;
+    if (requiredOnly && !item.required) return false;
+
+    const q = searchQuery.trim().toLowerCase();
+    if (q) {
+      const hay = (item.title + " " + (item.tip || "")).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  function createChevronSvg() {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "2.2");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("class", "chevron");
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "m6 9 6 6 6-6");
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function renderPhases() {
+    const allActiveItems = getActiveItems();
+    const recPhaseId = state.departureDate ? getRecommendedPhaseId() : null;
+    const countryMap = {};
+    DATA.countries.forEach((c) => {
+      countryMap[c.id] = c;
+    });
+
+    phasesContainerEl.textContent = "";
+    phaseNavEl.textContent = "";
+    let visiblePhaseCount = 0;
+
+    DATA.phases.forEach((phase) => {
+      const phaseAll = allActiveItems.filter((item) => item.phaseId === phase.id);
+      const phaseVisible = phaseAll.filter(matchesFilters);
+      if (phaseVisible.length === 0) return;
+      visiblePhaseCount++;
+
+      const doneCount = phaseAll.filter((item) => Boolean(state.checked[item.id])).length;
+      const isComplete = phaseAll.length > 0 && doneCount === phaseAll.length;
+      const phasePct = phaseAll.length > 0 ? Math.round((doneCount / phaseAll.length) * 100) : 0;
+      const isFocus = recPhaseId === phase.id && !isComplete;
+      const isCollapsed = Boolean(state.collapsedPhases[phase.id]) && !searchQuery.trim();
+
+      const card = document.createElement("article");
+      card.id = "phase-" + phase.id;
+      card.className =
+        "phase-card" + (isCollapsed ? " collapsed" : "") + (isFocus ? " focus-phase" : "");
+
+      // Sidebar Nav Pill
+      const navPill = document.createElement("button");
+      navPill.type = "button";
+      navPill.className =
+        "phase-nav-pill" + (isComplete ? " done" : "") + (isFocus ? " focus" : "");
+
+      const navTop = document.createElement("div");
+      navTop.className = "phase-nav-top";
+      const navLabel = document.createElement("span");
+      navLabel.className = "phase-nav-label";
+      const shortParts = phase.title.split("·");
+      navLabel.textContent = phase.icon + " " + (shortParts[0] || phase.title).trim();
+      const navCount = document.createElement("span");
+      navCount.className = "phase-nav-count";
+      navCount.textContent = doneCount + "/" + phaseAll.length;
+      navTop.appendChild(navLabel);
+      navTop.appendChild(navCount);
+
+      const navBar = document.createElement("div");
+      navBar.className = "phase-nav-bar";
+      const navBarFill = document.createElement("div");
+      navBarFill.className = "phase-nav-bar-fill";
+      navBarFill.style.width = phasePct + "%";
+      navBar.appendChild(navBarFill);
+
+      navPill.appendChild(navTop);
+      navPill.appendChild(navBar);
+      navPill.addEventListener("click", () => {
+        if (state.collapsedPhases[phase.id]) {
+          state.collapsedPhases[phase.id] = false;
+          saveState();
+          card.classList.remove("collapsed");
+          header.setAttribute("aria-expanded", "true");
+        }
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      phaseNavEl.appendChild(navPill);
+
+      // Card Header
+      const header = document.createElement("button");
+      header.type = "button";
+      header.className = "phase-header";
+      header.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+
+      const titleGroup = document.createElement("div");
+      titleGroup.className = "phase-title-group";
+      const icon = document.createElement("div");
+      icon.className = "phase-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = phase.icon;
+
+      const textWrap = document.createElement("div");
+      const titleLine = document.createElement("div");
+      titleLine.className = "phase-title-line";
+      const h2 = document.createElement("h2");
+      h2.className = "phase-title";
+      h2.textContent = phase.title;
+      titleLine.appendChild(h2);
+      if (isFocus) {
+        const focusBadge = document.createElement("span");
+        focusBadge.className = "badge badge-country";
+        focusBadge.textContent = "지금 집중";
+        titleLine.appendChild(focusBadge);
+      }
+
+      const desc = document.createElement("p");
+      desc.className = "phase-desc";
+      desc.textContent = phase.description;
+      textWrap.appendChild(titleLine);
+      textWrap.appendChild(desc);
+      titleGroup.appendChild(icon);
+      titleGroup.appendChild(textWrap);
+
+      const right = document.createElement("div");
+      right.className = "phase-right";
+      const badge = document.createElement("span");
+      badge.className = "phase-badge" + (isComplete ? " complete" : "");
+      badge.textContent = doneCount + " / " + phaseAll.length;
+      right.appendChild(badge);
+      right.appendChild(createChevronSvg());
+
+      header.appendChild(titleGroup);
+      header.appendChild(right);
+      header.addEventListener("click", () => {
+        state.collapsedPhases[phase.id] = !state.collapsedPhases[phase.id];
+        saveState();
+        card.classList.toggle("collapsed");
+        header.setAttribute(
+          "aria-expanded",
+          card.classList.contains("collapsed") ? "false" : "true"
+        );
+      });
+
+      const miniBar = document.createElement("div");
+      miniBar.className = "phase-mini-bar";
+      const miniFill = document.createElement("div");
+      miniFill.className = "phase-mini-fill" + (isComplete ? " complete" : "");
+      miniFill.style.width = phasePct + "%";
+      miniBar.appendChild(miniFill);
+
+      const list = document.createElement("ul");
+      list.className = "phase-list";
+
+      phaseVisible.forEach((item) => {
+        const isChecked = Boolean(state.checked[item.id]);
+        const li = document.createElement("li");
+        li.className = "check-item" + (isChecked ? " checked" : "");
+
+        const itemMain = document.createElement("div");
+        itemMain.className = "item-main";
+        const label = document.createElement("label");
+        label.className = "item-label";
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "item-checkbox";
+        checkbox.checked = isChecked;
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) state.checked[item.id] = true;
+          else delete state.checked[item.id];
+          saveState();
+          renderProgress();
+          renderNextUp();
+          li.classList.toggle("checked", checkbox.checked);
+
+          const newDone = phaseAll.filter((it) => Boolean(state.checked[it.id])).length;
+          const newDoneAll = newDone === phaseAll.length;
+          const newPct = phaseAll.length > 0 ? Math.round((newDone / phaseAll.length) * 100) : 0;
+          badge.textContent = newDone + " / " + phaseAll.length;
+          badge.classList.toggle("complete", newDoneAll);
+          miniFill.style.width = newPct + "%";
+          miniFill.classList.toggle("complete", newDoneAll);
+          navCount.textContent = newDone + "/" + phaseAll.length;
+          navBarFill.style.width = newPct + "%";
+          navPill.classList.toggle("done", newDoneAll);
+
+          if (filterStatus !== "all") renderPhases();
+        });
+
+        const content = document.createElement("div");
+        content.className = "item-content";
+        const titleRow = document.createElement("div");
+        titleRow.className = "item-title-row";
+
+        if (item.required) {
+          const reqBadge = document.createElement("span");
+          reqBadge.className = "badge badge-required";
+          reqBadge.textContent = "필수";
+          titleRow.appendChild(reqBadge);
+        }
+
+        if (item.isCustom) {
+          const customBadge = document.createElement("span");
+          customBadge.className = "badge badge-custom";
+          customBadge.textContent = "내 항목";
+          titleRow.appendChild(customBadge);
+        } else if (item.region && countryMap[item.country]) {
+          const rObj = getRegionObj(item.country, item.region);
+          const rBadge = document.createElement("span");
+          rBadge.className = "badge badge-region";
+          rBadge.textContent = rObj ? rObj.shortName : countryMap[item.country].name;
+          titleRow.appendChild(rBadge);
+        } else if (item.country !== "common" && countryMap[item.country]) {
+          const cBadge = document.createElement("span");
+          cBadge.className = "badge badge-country";
+          cBadge.textContent = countryMap[item.country].name;
+          titleRow.appendChild(cBadge);
+        }
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "item-title";
+        titleSpan.textContent = cleanDisplayTitle(item);
+        titleRow.appendChild(titleSpan);
+
+        content.appendChild(titleRow);
+        label.appendChild(checkbox);
+        label.appendChild(content);
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+
+        let tipEl = null;
+        if (item.tip && item.tip.trim()) {
+          const tipBtn = document.createElement("button");
+          tipBtn.type = "button";
+          const isOpen = openTips.has(item.id);
+          tipBtn.className = "mini-btn" + (isOpen ? " active" : "");
+          tipBtn.textContent = isOpen ? "닫기" : "팁";
+          tipBtn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+
+          tipEl = document.createElement("div");
+          tipEl.className = "item-tip";
+          tipEl.textContent = item.tip;
+          tipEl.hidden = !isOpen;
+
+          tipBtn.addEventListener("click", () => {
+            const nowOpen = !openTips.has(item.id);
+            if (nowOpen) openTips.add(item.id);
+            else openTips.delete(item.id);
+            tipEl.hidden = !nowOpen;
+            tipBtn.classList.toggle("active", nowOpen);
+            tipBtn.textContent = nowOpen ? "닫기" : "팁";
+            tipBtn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+            updateToggleTipsButton();
+          });
+
+          actions.appendChild(tipBtn);
+        }
+
+        if (item.isCustom) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mini-btn delete";
+          delBtn.textContent = "삭제";
+          delBtn.addEventListener("click", () => {
+            state.customItems = state.customItems.filter((c) => c.id !== item.id);
+            delete state.checked[item.id];
+            openTips.delete(item.id);
+            saveState();
+            renderProgress();
+            renderNextUp();
+            renderPhases();
+            showToast("추가 항목을 삭제했습니다.");
+          });
+          actions.appendChild(delBtn);
+        }
+
+        itemMain.appendChild(label);
+        itemMain.appendChild(actions);
+        li.appendChild(itemMain);
+        if (tipEl) li.appendChild(tipEl);
+        list.appendChild(li);
+      });
+
+      card.appendChild(header);
+      card.appendChild(miniBar);
+      card.appendChild(list);
+      phasesContainerEl.appendChild(card);
+    });
+
+    emptyStateEl.hidden = visiblePhaseCount > 0;
+    updateToggleTipsButton();
+  }
+
+  function updateToggleTipsButton() {
+    const tipIds = getActiveItems().filter((it) => it.tip && it.tip.trim()).map((it) => it.id);
+    const allOpen = tipIds.length > 0 && tipIds.every((id) => openTips.has(id));
+    toggleAllTipsBtn.textContent = allOpen ? "팁 모두 접기" : "팁 모두 펼치기";
+  }
+
+  // 9-Country Comparison Modal
+  function openCompareModal() {
+    compareTableWrapEl.textContent = "";
+    const table = document.createElement("table");
+    table.className = "compare-table";
+
+    const thead = document.createElement("thead");
+    const hRow = document.createElement("tr");
+    ["국가 · 비자", "예상 총 자금*", "잔고증명 참고*", "대표 도시", "전압 · 긴급전화"].forEach(
+      (label) => {
+        const th = document.createElement("th");
+        th.textContent = label;
+        hRow.appendChild(th);
+      }
+    );
+    thead.appendChild(hRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    DATA.countries
+      .filter((c) => c.id !== "common")
+      .forEach((c) => {
+        const tr = document.createElement("tr");
+        if (state.country === c.id) tr.className = "active";
+
+        const tdCountry = document.createElement("td");
+        tdCountry.className = "compare-country-cell";
+        tdCountry.textContent = c.flag + " " + c.name;
+        const visaSub = document.createElement("div");
+        visaSub.style.fontSize = "0.73rem";
+        visaSub.style.fontWeight = "500";
+        visaSub.style.color = "var(--text-muted)";
+        visaSub.textContent = c.visa;
+        tdCountry.appendChild(visaSub);
+
+        const defaultTotal =
+          c.budget && c.budget.defaults
+            ? Object.values(c.budget.defaults).reduce((s, n) => s + n, 0)
+            : 0;
+        const tdTotal = document.createElement("td");
+        tdTotal.textContent = "약 " + formatManwon(defaultTotal);
+
+        const tdProof = document.createElement("td");
+        tdProof.textContent =
+          c.budget && c.budget.proofOfFunds
+            ? c.budget.proofOfFunds.replace(/\s*\([^)]*확인[^)]*\)/g, "")
+            : "-";
+
+        const tdCities = document.createElement("td");
+        tdCities.textContent = (c.regions || []).map((r) => r.shortName).join(", ");
+
+        const tdMeta = document.createElement("td");
+        tdMeta.textContent = c.voltage + " / " + c.emergency;
+
+        tr.appendChild(tdCountry);
+        tr.appendChild(tdTotal);
+        tr.appendChild(tdProof);
+        tr.appendChild(tdCities);
+        tr.appendChild(tdMeta);
+
+        tr.addEventListener("click", () => {
+          state.country = c.id;
+          state.region = "all";
+          state.customCity = "";
+          saveState();
+          renderAll();
+          closeCompareModal();
+          showToast(c.flag + " " + c.name + " 체크리스트로 전환했습니다.");
+        });
+
+        tbody.appendChild(tr);
+      });
+
+    table.appendChild(tbody);
+    compareTableWrapEl.appendChild(table);
+    compareModalEl.hidden = false;
+  }
+
+  function closeCompareModal() {
+    compareModalEl.hidden = true;
+  }
+
+  // Export & Share
   function generateMarkdown() {
     const c = getCountryObj(state.country);
     const regionLabel = getRegionLabel();
@@ -1277,9 +1497,7 @@
     const items = getActiveItems();
     const lines = [];
     lines.push("# 워킹홀리데이 체크리스트 (" + headerLabel + ")");
-    if (state.departureDate) {
-      lines.push("- 출국 예정일: " + state.departureDate);
-    }
+    if (state.departureDate) lines.push("- 출국 예정일: " + state.departureDate);
     const doneCount = items.filter((it) => Boolean(state.checked[it.id])).length;
     lines.push("- 진행률: " + doneCount + " / " + items.length);
     lines.push("");
@@ -1290,8 +1508,8 @@
       lines.push("## " + phase.title);
       phaseItems.forEach((it) => {
         const mark = state.checked[it.id] ? "x" : " ";
-        const req = it.required ? "**[필수]** " : "[선택] ";
-        lines.push("- [" + mark + "] " + req + it.title);
+        const req = it.required ? "**[필수]** " : "";
+        lines.push("- [" + mark + "] " + req + cleanDisplayTitle(it));
       });
       lines.push("");
     });
@@ -1313,18 +1531,6 @@
     return lines.join("\n").trim();
   }
 
-  function copyMarkdown() {
-    const md = generateMarkdown();
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard
-        .writeText(md)
-        .then(() => showToast("마크다운 체크리스트를 클립보드에 복사했습니다!"))
-        .catch(() => fallbackCopy(md));
-    } else {
-      fallbackCopy(md);
-    }
-  }
-
   function fallbackCopy(text) {
     const ta = document.createElement("textarea");
     ta.value = text;
@@ -1334,21 +1540,48 @@
     ta.select();
     try {
       document.execCommand("copy");
-      showToast("마크다운 체크리스트를 복사했습니다!");
+      showToast("클립보드에 복사했습니다!");
     } catch {
       showToast("복사에 실패했습니다. 브라우저 권한을 확인하세요.");
     }
     document.body.removeChild(ta);
   }
 
+  function copyText(text, okMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(text)
+        .then(() => showToast(okMsg))
+        .catch(() => fallbackCopy(text));
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function shareCurrentLink() {
+    const params = new URLSearchParams();
+    if (state.country && state.country !== "common") {
+      params.set("country", state.country);
+      if (state.region && state.region !== "all" && state.region !== "custom") {
+        params.set("region", state.region);
+      }
+    }
+    if (state.activeTab && state.activeTab !== "checklist") {
+      params.set("tab", state.activeTab);
+    }
+    const qs = params.toString();
+    const url = window.location.origin + window.location.pathname + (qs ? "?" + qs : "");
+    copyText(url, "현재 국가·도시 선택 링크를 복사했습니다!");
+  }
+
   function exportJson() {
-    const payload = JSON.stringify(state, null, 2);
-    const blob = new Blob([payload], { type: "application/json;charset=utf-8" });
+    const blob = new Blob([JSON.stringify(state, null, 2)], {
+      type: "application/json;charset=utf-8",
+    });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    const dateStr = new Date().toISOString().slice(0, 10);
     a.href = url;
-    a.download = "wh-checklist-backup-" + dateStr + ".json";
+    a.download = "wh-checklist-backup-" + new Date().toISOString().slice(0, 10) + ".json";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -1370,25 +1603,37 @@
           region: nextRegion,
           customCity: typeof parsed.customCity === "string" ? parsed.customCity.slice(0, 40) : "",
           departureDate: typeof parsed.departureDate === "string" ? parsed.departureDate : "",
+          activeTab: VALID_TABS.includes(parsed.activeTab) ? parsed.activeTab : state.activeTab,
           checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
           customItems: Array.isArray(parsed.customItems)
             ? parsed.customItems
-                .filter((it) => it && typeof it.title === "string" && DATA.phases.some((p) => p.id === it.phaseId))
+                .filter(
+                  (it) =>
+                    it &&
+                    typeof it.title === "string" &&
+                    DATA.phases.some((p) => p.id === it.phaseId)
+                )
                 .map((it) => ({
-                  id: typeof it.id === "string" && it.id ? it.id : "custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+                  id:
+                    typeof it.id === "string" && it.id
+                      ? it.id
+                      : "custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
                   phaseId: it.phaseId,
                   title: it.title.slice(0, 100),
                   tip: typeof it.tip === "string" ? it.tip.slice(0, 240) : "",
                   required: Boolean(it.required),
                 }))
             : [],
-          collapsedPhases: parsed.collapsedPhases && typeof parsed.collapsedPhases === "object" ? parsed.collapsedPhases : {},
+          collapsedPhases:
+            parsed.collapsedPhases && typeof parsed.collapsedPhases === "object"
+              ? parsed.collapsedPhases
+              : {},
           theme: parsed.theme === "dark" ? "dark" : state.theme,
           budget: normalizeBudgetState(parsed.budget),
         };
         saveState();
         renderAll();
-        showToast("백업 데이터를 성공적으로 불러왔습니다!");
+        showToast("백업 데이터를 불러왔습니다!");
       } catch {
         showToast("올바른 JSON 백업 파일이 아닙니다.");
       }
@@ -1396,82 +1641,140 @@
     reader.readAsText(file, "utf-8");
   }
 
-  // Event listeners
-  if (myBudgetInputEl) {
-    myBudgetInputEl.addEventListener("input", () => {
-      state.budget.myBudget = myBudgetInputEl.value === "" ? "" : String(Math.max(0, Math.round(Number(myBudgetInputEl.value) || 0)));
-      saveState();
-      updateBudgetSummary();
-    });
+  function closeManageMenu() {
+    manageMenuEl.hidden = true;
+    manageMenuBtn.setAttribute("aria-expanded", "false");
   }
 
-  if (resetBudgetDefaultsBtn) {
-    resetBudgetDefaultsBtn.addEventListener("click", () => {
-      state.budget.customAmounts = {};
-      saveState();
-      renderBudgetSection();
-      showToast("선택한 국가·도시 기준 기본 경비로 재설정했습니다.");
-    });
+  function renderAll() {
+    applyTheme();
+    renderQuickSelectors();
+    renderDday();
+    renderCountryPills();
+    renderCountryInfo();
+    renderRegionSection();
+    renderBudgetSection();
+    renderProgress();
+    renderNextUp();
+    renderPhases();
+    setActiveTab(state.activeTab, true);
   }
 
-  if (customExpenseForm) {
-    customExpenseForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = customExpenseTitleEl.value.trim();
-      if (!title) return;
-      const amount = Math.max(0, Math.round(Number(customExpenseAmountEl.value) || 0));
-      state.budget.customExpenses.push({
-        id: "exp-c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
-        group: customExpenseGroupEl.value,
-        title,
-        amount,
-      });
-      saveState();
-      customExpenseTitleEl.value = "";
-      customExpenseAmountEl.value = "";
-      renderBudgetSection();
-      showToast("새 경비 항목을 추가했습니다!");
-    });
-  }
+  // Event Listeners
+  quickCountrySelectEl.addEventListener("change", () => selectCountry(quickCountrySelectEl.value));
+  quickRegionSelectEl.addEventListener("change", () => selectRegion(quickRegionSelectEl.value));
+  jumpBudgetBtn.addEventListener("click", () => setActiveTab("budget"));
 
-  if (resetMapViewBtn) {
-    resetMapViewBtn.addEventListener("click", () => {
-      const c = getCountryObj(state.country);
-      const regions = Array.isArray(c.regions) ? c.regions : [];
-      if (mapInstance && regions.length > 0) {
-        mapInstance.closePopup();
-        fitCountryBounds(c, regions);
-      }
-    });
-  }
-
-  customCityInputEl.addEventListener("input", () => {
-    state.customCity = customCityInputEl.value.slice(0, 40);
-    saveState();
-    const customName = state.customCity.trim();
-    const c = getCountryObj(state.country);
-    if (state.region === "custom") {
-      regionInfoEl.hidden = false;
-      regionInfoEl.textContent = "";
-      const text = document.createElement("div");
-      text.textContent = customName
-        ? c.name + " · " + customName + " 기준으로 공통 및 " + c.name + " 체크리스트를 관리합니다."
-        : "도시/지역명을 입력하면 체크리스트 요약과 마크다운 복사 시 함께 표시됩니다.";
-      regionInfoEl.appendChild(text);
-    }
+  mainTabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
   });
 
   departureDateEl.addEventListener("change", () => {
     state.departureDate = departureDateEl.value;
     saveState();
     renderDday();
+    renderNextUp();
+    renderPhases();
+  });
+
+  compareCountriesBtn.addEventListener("click", openCompareModal);
+  exploreCompareBtn.addEventListener("click", openCompareModal);
+  closeCompareModalBtn.addEventListener("click", closeCompareModal);
+  compareModalEl.addEventListener("click", (e) => {
+    if (e.target === compareModalEl) closeCompareModal();
+  });
+
+  manageMenuBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const willOpen = manageMenuEl.hidden;
+    manageMenuEl.hidden = !willOpen;
+    manageMenuBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+  });
+  document.addEventListener("click", (e) => {
+    if (!manageMenuEl.hidden && !manageMenuEl.contains(e.target) && e.target !== manageMenuBtn) {
+      closeManageMenu();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (!compareModalEl.hidden) closeCompareModal();
+      if (!manageMenuEl.hidden) closeManageMenu();
+    }
+  });
+
+  shareLinkBtn.addEventListener("click", () => {
+    closeManageMenu();
+    shareCurrentLink();
+  });
+  copyMdBtn.addEventListener("click", () => {
+    closeManageMenu();
+    copyText(generateMarkdown(), "마크다운 체크리스트를 복사했습니다!");
+  });
+  exportJsonBtn.addEventListener("click", () => {
+    closeManageMenu();
+    exportJson();
+  });
+  importJsonInput.addEventListener("change", () => {
+    closeManageMenu();
+    importJson(importJsonInput.files[0]);
+    importJsonInput.value = "";
+  });
+  printBtn.addEventListener("click", () => {
+    closeManageMenu();
+    window.print();
+  });
+  resetBtn.addEventListener("click", () => {
+    closeManageMenu();
+    if (!window.confirm("체크 상태, 출국일, 예산, 추가한 항목을 모두 초기화할까요?")) return;
+    state = {
+      ...DEFAULT_STATE,
+      checked: {},
+      customItems: [],
+      collapsedPhases: {},
+      theme: state.theme,
+      country: state.country,
+      region: state.region,
+      customCity: state.customCity,
+      activeTab: state.activeTab,
+      budget: normalizeBudgetState(null),
+    };
+    openTips.clear();
+    prevProgressPercent = 0;
+    saveState();
+    renderAll();
+    showToast("체크리스트를 초기화했습니다.");
+  });
+
+  themeToggleBtn.addEventListener("click", () => {
+    state.theme = state.theme === "dark" ? "light" : "dark";
+    saveState();
+    applyTheme();
+  });
+
+  expandAllBtn.addEventListener("click", () => {
+    state.collapsedPhases = {};
+    saveState();
+    renderPhases();
+  });
+  collapseAllBtn.addEventListener("click", () => {
+    DATA.phases.forEach((p) => {
+      state.collapsedPhases[p.id] = true;
+    });
+    saveState();
+    renderPhases();
+  });
+  toggleAllTipsBtn.addEventListener("click", () => {
+    const tipIds = getActiveItems().filter((it) => it.tip && it.tip.trim()).map((it) => it.id);
+    const allOpen = tipIds.length > 0 && tipIds.every((id) => openTips.has(id));
+    if (allOpen) openTips.clear();
+    else tipIds.forEach((id) => openTips.add(id));
+    renderPhases();
   });
 
   searchInputEl.addEventListener("input", () => {
     searchQuery = searchInputEl.value;
     renderPhases();
   });
-
   statusButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
       statusButtons.forEach((b) => b.classList.remove("active"));
@@ -1480,95 +1783,14 @@
       renderPhases();
     });
   });
-
   requiredOnlyEl.addEventListener("change", () => {
     requiredOnly = requiredOnlyEl.checked;
     renderPhases();
   });
 
-  expandAllBtn.addEventListener("click", () => {
-    state.collapsedPhases = {};
-    saveState();
-    renderPhases();
-  });
-
-  collapseAllBtn.addEventListener("click", () => {
-    DATA.phases.forEach((p) => {
-      state.collapsedPhases[p.id] = true;
-    });
-    saveState();
-    renderPhases();
-  });
-
-  if (toggleAllTipsBtn) {
-    toggleAllTipsBtn.addEventListener("click", () => {
-      const tipIds = getActiveItems().filter((it) => it.tip && it.tip.trim()).map((it) => it.id);
-      const allOpen = tipIds.length > 0 && tipIds.every((id) => openTips.has(id));
-      if (allOpen) openTips.clear();
-      else tipIds.forEach((id) => openTips.add(id));
-      renderPhases();
-    });
-  }
-
-  if (shareLinkBtn) shareLinkBtn.addEventListener("click", shareCurrentLink);
-  if (compareCountriesBtn) compareCountriesBtn.addEventListener("click", openCompareModal);
-  if (closeCompareModalBtn) closeCompareModalBtn.addEventListener("click", closeCompareModal);
-  if (compareModalEl) {
-    compareModalEl.addEventListener("click", (e) => {
-      if (e.target === compareModalEl) closeCompareModal();
-    });
-  }
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && compareModalEl && !compareModalEl.hidden) {
-      closeCompareModal();
-    }
-  });
-
-  if (scrollTopBtn) {
-    window.addEventListener(
-      "scroll",
-      () => {
-        scrollTopBtn.hidden = window.scrollY < 420;
-      },
-      { passive: true }
-    );
-    scrollTopBtn.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  }
-
-  copyMdBtn.addEventListener("click", copyMarkdown);
-  exportJsonBtn.addEventListener("click", exportJson);
-
-  importJsonInput.addEventListener("change", () => {
-    importJson(importJsonInput.files[0]);
-    importJsonInput.value = "";
-  });
-
-  printBtn.addEventListener("click", () => window.print());
-
-  resetBtn.addEventListener("click", () => {
-    const ok = window.confirm("체크 상태, 출국일, 추가한 항목을 모두 초기화할까요?");
-    if (!ok) return;
-    const currentTheme = state.theme;
-    const currentCountry = state.country;
-    const currentRegion = state.region;
-    const currentCustomCity = state.customCity;
-    state = {
-      ...DEFAULT_STATE,
-      checked: {},
-      customItems: [],
-      collapsedPhases: {},
-      theme: currentTheme,
-      country: currentCountry,
-      region: currentRegion,
-      customCity: currentCustomCity,
-      budget: normalizeBudgetState(null),
-    };
-    openTips.clear();
-    saveState();
-    renderAll();
-    showToast("체크리스트를 초기화했습니다.");
+  toggleAddBtn.addEventListener("click", () => {
+    addItemPanelEl.hidden = !addItemPanelEl.hidden;
+    if (!addItemPanelEl.hidden) customTitleEl.focus();
   });
 
   customItemForm.addEventListener("submit", (e) => {
@@ -1576,20 +1798,20 @@
     const title = customTitleEl.value.trim();
     if (!title) return;
     const phaseId = customPhaseEl.value;
-    const newItem = {
+    state.customItems.push({
       id: "custom-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
-      phaseId: phaseId,
-      title: title,
+      phaseId,
+      title,
       tip: customTipEl.value.trim(),
       required: customRequiredEl.checked,
-    };
-    state.customItems.push(newItem);
+    });
     state.collapsedPhases[phaseId] = false;
     saveState();
     customTitleEl.value = "";
     customTipEl.value = "";
     customRequiredEl.checked = false;
     renderProgress();
+    renderNextUp();
     renderPhases();
     showToast("새 체크리스트 항목을 추가했습니다!");
   });
@@ -1604,13 +1826,77 @@
     renderPhases();
   });
 
-  themeToggleBtn.addEventListener("click", () => {
-    state.theme = state.theme === "dark" ? "light" : "dark";
-    saveState();
-    applyTheme();
+  resetMapViewBtn.addEventListener("click", () => {
+    const c = getCountryObj(state.country);
+    const regions = Array.isArray(c.regions) ? c.regions : [];
+    if (mapInstance && regions.length > 0) {
+      mapInstance.closePopup();
+      fitCountryBounds(c, regions);
+    }
   });
 
-  // Init (support ?country=au&region=au-sydney deep links)
+  customCityInputEl.addEventListener("input", () => {
+    state.customCity = customCityInputEl.value.slice(0, 40);
+    saveState();
+    renderQuickSelectors();
+    if (state.region === "custom") {
+      const titleEl = regionInfoEl.querySelector(".region-card-title");
+      const c = getCountryObj(state.country);
+      if (titleEl) {
+        titleEl.textContent = c.name + " · " + (state.customCity.trim() || "직접 입력 도시");
+      }
+      regionMapTitleEl.textContent = state.customCity.trim()
+        ? c.name + " 지도 (직접 입력: " + state.customCity.trim() + ")"
+        : c.name + " 주요 도시 — 핀을 클릭해 선택";
+    }
+  });
+
+  myBudgetInputEl.addEventListener("input", () => {
+    state.budget.myBudget =
+      myBudgetInputEl.value === ""
+        ? ""
+        : String(Math.max(0, Math.round(Number(myBudgetInputEl.value) || 0)));
+    saveState();
+    updateBudgetSummary();
+  });
+
+  resetBudgetDefaultsBtn.addEventListener("click", () => {
+    state.budget.customAmounts = {};
+    saveState();
+    renderBudgetSection();
+    showToast("선택한 국가·도시 기준 기본 경비로 재설정했습니다.");
+  });
+
+  customExpenseForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const title = customExpenseTitleEl.value.trim();
+    if (!title) return;
+    const amount = Math.max(0, Math.round(Number(customExpenseAmountEl.value) || 0));
+    state.budget.customExpenses.push({
+      id: "exp-c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+      group: customExpenseGroupEl.value,
+      title,
+      amount,
+    });
+    saveState();
+    customExpenseTitleEl.value = "";
+    customExpenseAmountEl.value = "";
+    renderBudgetSection();
+    showToast("새 경비 항목을 추가했습니다!");
+  });
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      scrollTopBtn.hidden = window.scrollY < 400;
+    },
+    { passive: true }
+  );
+  scrollTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  // Init (support ?country=au&region=au-sydney&tab=explore deep links)
   try {
     const params = new URLSearchParams(window.location.search);
     const qCountry = params.get("country");
@@ -1618,8 +1904,12 @@
       state.country = qCountry;
       const qRegion = params.get("region");
       state.region = qRegion && isValidRegion(qCountry, qRegion) ? qRegion : "all";
-      saveState();
     }
+    const qTab = params.get("tab");
+    if (qTab && VALID_TABS.includes(qTab)) {
+      state.activeTab = qTab;
+    }
+    if (qCountry || qTab) saveState();
   } catch {
     // ignore URL parse errors
   }

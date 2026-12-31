@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>워킹홀리데이 체크리스트 | Working Holiday Checklist</title>
-  <meta name="description" content="출국 준비(D-90)부터 짐 싸기, 현지 초기 정착, 귀국 정리까지 한 번에 관리하는 워킹홀리데이 인터랙티브 체크리스트" />
+  <meta name="description" content="출국 준비(D-90)부터 짐 싸기, 현지 초기 정착, 생활, 예산, 귀국 정리까지 한 번에 관리하는 워킹홀리데이 인터랙티브 체크리스트" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
@@ -22,13 +22,31 @@
         </div>
         <div>
           <h1 class="brand-title">워킹홀리데이 체크리스트</h1>
-          <p class="brand-subtitle">출국 준비부터 현지 정착·귀국까지 브라우저에 자동 저장</p>
+          <p class="brand-subtitle">9개국 · 36개 도시 맞춤 준비부터 정착·예산·귀국까지</p>
         </div>
       </div>
 
-      <div id="headerContext" class="header-context" hidden></div>
-
       <div class="header-actions no-print">
+        <button type="button" id="compareCountriesBtn" class="btn btn-secondary btn-sm">9개국 비교</button>
+
+        <div class="menu-wrap">
+          <button type="button" id="manageMenuBtn" class="btn btn-secondary btn-sm" aria-haspopup="menu" aria-expanded="false">
+            관리 · 내보내기 ▾
+          </button>
+          <div id="manageMenu" class="dropdown-menu" role="menu" hidden>
+            <button type="button" id="shareLinkBtn" class="menu-item" role="menuitem">🔗 현재 링크 공유</button>
+            <button type="button" id="copyMdBtn" class="menu-item" role="menuitem">📋 마크다운 복사</button>
+            <button type="button" id="exportJsonBtn" class="menu-item" role="menuitem">💾 JSON 백업 내보내기</button>
+            <label class="menu-item" role="menuitem" tabindex="0">
+              📂 JSON 백업 불러오기
+              <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+            </label>
+            <button type="button" id="printBtn" class="menu-item" role="menuitem">🖨️ 체크리스트 인쇄</button>
+            <div class="menu-divider"></div>
+            <button type="button" id="resetBtn" class="menu-item danger" role="menuitem">🗑️ 전체 초기화</button>
+          </div>
+        </div>
+
         <a
           class="icon-btn"
           href="https://github.com/lsi111/working-holiday-checklist"
@@ -55,94 +73,196 @@
   </header>
 
   <main class="container main-content">
-    <section class="panel country-panel" aria-label="국가 선택">
-      <div class="panel-header">
-        <div>
-          <h2 class="panel-title">목표 국가 선택</h2>
-          <span class="panel-hint">선택한 국가 전용 항목이 공통 체크리스트에 자동 병합됩니다.</span>
+    <!-- Compact 1-Row Overview Strip -->
+    <section class="overview-strip" aria-label="핵심 요약">
+      <div class="summary-tile dest-tile">
+        <span class="tile-label">목표 국가 · 도시</span>
+        <div class="quick-select-row">
+          <select id="quickCountrySelect" class="quick-select" aria-label="목표 국가 빠른 선택"></select>
+          <select id="quickRegionSelect" class="quick-select" aria-label="거주 예정 지역 빠른 선택"></select>
         </div>
-        <button type="button" id="compareCountriesBtn" class="btn btn-secondary btn-sm no-print">9개국 한눈에 비교</button>
       </div>
-      <div id="countryPills" class="country-pills" role="tablist" aria-label="워킹홀리데이 국가"></div>
-      <div id="countryInfo" class="country-info"></div>
 
-      <div id="regionSection" class="region-section" hidden>
-        <div class="region-header">
-          <h3 class="region-title">거주 예정 지역(도시) 선택</h3>
-          <span class="panel-hint">선택한 지역에 맞는 교통카드·날씨·생활 팁 항목이 자동으로 추가됩니다.</span>
+      <div class="summary-tile progress-tile">
+        <div class="progress-ring-wrap" aria-hidden="true">
+          <svg class="progress-ring" viewBox="0 0 48 48">
+            <circle class="progress-ring-bg" cx="24" cy="24" r="20" />
+            <circle id="progressRingCircle" class="progress-ring-circle" cx="24" cy="24" r="20" stroke-dasharray="125.66" stroke-dashoffset="125.66" />
+          </svg>
         </div>
-        <div id="regionPills" class="region-pills" role="tablist" aria-label="거주 예정 지역"></div>
-        <div id="customCityWrap" class="custom-city-wrap" hidden>
-          <label for="customCityInput" class="custom-city-label">기타 도시/지역명</label>
-          <input id="customCityInput" type="text" class="custom-city-input" placeholder="예: 애들레이드, 빅토리아, 교토, 리버풀, 쾰른" maxlength="40" />
-        </div>
-        <div id="regionMapWrap" class="region-map-wrap no-print">
-          <div class="region-map-bar">
-            <span id="regionMapTitle" class="region-map-title">지도에서 거주 예정 도시를 클릭해 선택하세요</span>
-            <button type="button" id="resetMapViewBtn" class="btn btn-ghost btn-sm">국가 전체 보기</button>
+        <div class="tile-metrics">
+          <span class="tile-label">준비 진행률</span>
+          <div class="tile-value-row">
+            <strong id="progressPercent" class="tile-value">0%</strong>
+            <span id="progressCount" class="tile-sub">0/0</span>
           </div>
-          <div id="regionMap" class="region-map" role="region" aria-label="국가별 거주 예정 도시 지도"></div>
+          <span id="requiredCount" class="tile-micro">필수 0/0</span>
         </div>
-        <div id="regionInfo" class="region-info" hidden></div>
       </div>
+
+      <div class="summary-tile dday-tile">
+        <label for="departureDate" class="tile-label">출국 예정일</label>
+        <div class="dday-compact-row">
+          <input id="departureDate" type="date" class="date-input compact" />
+          <span id="ddayBadge" class="dday-badge">미정</span>
+        </div>
+        <span id="ddaySub" class="tile-micro">날짜를 고르면 단계를 추천합니다</span>
+      </div>
+
+      <button type="button" id="jumpBudgetBtn" class="summary-tile budget-tile">
+        <span class="tile-label">예상 필요경비 · 클릭해 수정</span>
+        <div class="tile-value-row">
+          <strong id="budgetTotalText" class="tile-value">0만원</strong>
+          <span id="budgetDiffBadge" class="budget-diff-badge" hidden></span>
+        </div>
+        <span class="tile-micro">확보/결제 <strong id="budgetPaidText">0만원</strong></span>
+      </button>
     </section>
 
-    <section class="dashboard-grid" aria-label="진행률 및 D-Day 요약">
-      <div class="panel progress-panel">
-        <div class="progress-top">
-          <div class="progress-left">
-            <div class="progress-ring-wrap" aria-hidden="true">
-              <svg class="progress-ring" viewBox="0 0 60 60">
-                <circle class="progress-ring-bg" cx="30" cy="30" r="24" />
-                <circle id="progressRingCircle" class="progress-ring-circle" cx="30" cy="30" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8" />
-              </svg>
-              <span id="progressRingLabel" class="progress-ring-label">0%</span>
-            </div>
-            <div>
-              <span class="metric-label">전체 준비 진행률</span>
-              <div class="metric-value-row">
-                <strong id="progressPercent" class="metric-value">0%</strong>
-                <span id="progressCount" class="metric-sub">0 / 0 완료</span>
+    <!-- Main 3-Tab Navigation -->
+    <nav class="main-tabs no-print" role="tablist" aria-label="메인 화면 전환">
+      <button type="button" class="main-tab active" role="tab" aria-selected="true" data-tab="checklist">
+        <span>✅ 체크리스트</span>
+        <span id="tabTodoBadge" class="tab-badge">0</span>
+      </button>
+      <button type="button" class="main-tab" role="tab" aria-selected="false" data-tab="explore">
+        <span>🗺️ 국가 · 도시 지도</span>
+        <span id="tabDestBadge" class="tab-badge subtle">공통</span>
+      </button>
+      <button type="button" class="main-tab" role="tab" aria-selected="false" data-tab="budget">
+        <span>💰 예산 · 필요경비</span>
+        <span id="tabBudgetBadge" class="tab-badge subtle">0%</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: Checklist Workspace -->
+    <section id="tabChecklist" class="tab-panel" data-panel="checklist" role="tabpanel">
+      <div class="checklist-layout">
+        <aside class="checklist-sidebar no-print" aria-label="단계 바로가기">
+          <div class="sidebar-title">준비 단계</div>
+          <nav id="phaseNav" class="phase-nav" aria-label="단계 목차"></nav>
+          <div class="sidebar-actions">
+            <button type="button" id="expandAllBtn" class="btn btn-ghost btn-sm">모두 펼치기</button>
+            <button type="button" id="collapseAllBtn" class="btn btn-ghost btn-sm">모두 접기</button>
+            <button type="button" id="toggleAllTipsBtn" class="btn btn-ghost btn-sm">팁 모두 펼치기</button>
+          </div>
+        </aside>
+
+        <div class="checklist-main">
+          <!-- Next Up Top 3 -->
+          <section id="nextUpCard" class="panel next-up-card no-print" aria-label="지금 바로 할 일">
+            <div class="next-up-header">
+              <div>
+                <h2 class="next-up-title">🎯 지금 바로 할 일 Top 3</h2>
+                <p id="nextUpSubtitle" class="next-up-sub">미완료 필수 항목 중 우선순위가 높은 순서입니다.</p>
               </div>
+              <span id="nextUpPhaseTag" class="badge badge-country" hidden></span>
             </div>
-          </div>
-          <div class="required-stat">
-            <span class="metric-label">필수 항목</span>
-            <strong id="requiredCount" class="required-value">0 / 0</strong>
-          </div>
-        </div>
-        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarTrack">
-          <div id="progressBarFill" class="progress-fill"></div>
-        </div>
-      </div>
+            <ul id="nextUpList" class="next-up-list"></ul>
+          </section>
 
-      <div class="panel dday-panel">
-        <label for="departureDate" class="metric-label">출국 예정일 (D-Day)</label>
-        <div class="dday-row">
-          <input id="departureDate" type="date" class="date-input" />
-          <div id="ddayBadge" class="dday-badge">날짜 선택</div>
+          <!-- Clean 1-Line Filter Bar -->
+          <section class="panel filter-bar no-print" aria-label="필터 및 검색">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <input id="searchInput" type="search" placeholder="항목·팁 검색 (예: TFN, 보험, 유심)" autocomplete="off" />
+            </div>
+
+            <div class="status-filters" role="group" aria-label="완료 상태 필터">
+              <button type="button" class="chip active" data-status="all">전체</button>
+              <button type="button" class="chip" data-status="todo">미완료</button>
+              <button type="button" class="chip" data-status="done">완료</button>
+            </div>
+
+            <label class="toggle-required">
+              <input type="checkbox" id="requiredOnly" />
+              <span>필수만</span>
+            </label>
+
+            <button type="button" id="toggleAddBtn" class="btn btn-primary btn-sm">+ 항목 추가</button>
+          </section>
+
+          <!-- Collapsible Custom Item Form -->
+          <section id="addItemPanel" class="panel add-panel no-print" hidden aria-label="나만의 체크리스트 항목 추가">
+            <form id="customItemForm" class="custom-form">
+              <div class="form-row">
+                <select id="customPhase" required aria-label="단계 선택"></select>
+                <input id="customTitle" type="text" placeholder="항목 제목 (예: 사랑니 발치, 홍삼 스틱 구매)" maxlength="100" required />
+                <label class="toggle-required compact">
+                  <input type="checkbox" id="customRequired" />
+                  <span>필수</span>
+                </label>
+                <button type="submit" class="btn btn-primary btn-sm">추가</button>
+              </div>
+              <input id="customTip" type="text" class="tip-input" placeholder="메모 또는 팁 (선택 사항)" maxlength="240" />
+            </form>
+          </section>
+
+          <section id="phasesContainer" class="phases-container" aria-label="단계별 체크리스트"></section>
+
+          <div id="emptyState" class="panel empty-state" hidden>
+            <p>조건에 맞는 체크리스트 항목이 없습니다.</p>
+            <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-sm">필터 초기화</button>
+          </div>
         </div>
-        <p id="ddaySub" class="dday-sub">출국일을 설정하면 남은 일수를 자동으로 계산합니다.</p>
       </div>
     </section>
 
-    <section class="panel budget-panel" aria-label="예산 및 필요경비 체크">
-      <details id="budgetDetails" open>
-        <summary class="budget-summary">
-          <div class="budget-summary-left">
-            <span class="budget-icon" aria-hidden="true">💰</span>
-            <div>
-              <h2 class="budget-title">예산 · 필요경비 체크</h2>
-              <p class="budget-subtitle">국가·도시 물가 수준에 맞춰 기본값이 자동 연동됩니다.</p>
+    <!-- TAB 2: Country & City Map Explorer -->
+    <section id="tabExplore" class="tab-panel" data-panel="explore" role="tabpanel" hidden>
+      <div class="panel country-panel">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">목표 국가 선택</h2>
+            <span class="panel-hint">국가를 고르면 아래 지도와 도시 목록, 체크리스트가 즉시 연동됩니다.</span>
+          </div>
+          <button type="button" id="exploreCompareBtn" class="btn btn-secondary btn-sm">9개국 표로 비교</button>
+        </div>
+        <div id="countryPills" class="country-pills" role="tablist" aria-label="워킹홀리데이 국가"></div>
+        <div id="countryInfo" class="country-info"></div>
+
+        <div id="regionSection" class="region-section" hidden>
+          <div class="region-header">
+            <h3 class="region-title">거주 예정 도시 선택</h3>
+            <span class="panel-hint">버튼이나 지도 핀을 클릭해 추천 동네·주거비·지역 팁을 비교하세요.</span>
+          </div>
+          <div id="regionPills" class="region-pills" role="tablist" aria-label="거주 예정 지역"></div>
+          <div id="customCityWrap" class="custom-city-wrap" hidden>
+            <label for="customCityInput" class="custom-city-label">기타 도시/지역명</label>
+            <input id="customCityInput" type="text" class="custom-city-input" placeholder="예: 애들레이드, 빅토리아, 교토, 리버풀, 쾰른" maxlength="40" />
+          </div>
+
+          <div class="explore-grid">
+            <div id="regionMapWrap" class="region-map-wrap no-print">
+              <div class="region-map-bar">
+                <span id="regionMapTitle" class="region-map-title">지도에서 도시 핀을 클릭해 선택하세요</span>
+                <button type="button" id="resetMapViewBtn" class="btn btn-ghost btn-sm">국가 전체 보기</button>
+              </div>
+              <div id="regionMap" class="region-map" role="region" aria-label="국가별 거주 예정 도시 지도"></div>
             </div>
+            <div id="regionInfo" class="region-info"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Budget & Necessary Expenses -->
+    <section id="tabBudget" class="tab-panel" data-panel="budget" role="tabpanel" hidden>
+      <div class="panel budget-panel">
+        <div class="budget-panel-header">
+          <div>
+            <h2 class="budget-title">예산 · 필요경비 체크</h2>
+            <p class="budget-subtitle">국가·도시 물가 수준에 맞춰 기본 추정액이 자동 반영됩니다. 금액을 직접 수정해 계획하세요.</p>
           </div>
           <div class="budget-summary-stats">
-            <span class="budget-stat-pill">총 필요 <strong id="budgetTotalText">0만원</strong></span>
-            <span class="budget-stat-pill paid">확보/결제 <strong id="budgetPaidText">0만원</strong></span>
-            <span id="budgetDiffBadge" class="budget-diff-badge" hidden></span>
-            <span class="details-chevron" aria-hidden="true">▾</span>
+            <span class="budget-stat-pill">총 필요 <strong id="budgetPanelTotal">0만원</strong></span>
+            <span class="budget-stat-pill paid">확보/결제 <strong id="budgetPanelPaid">0만원</strong></span>
+            <span id="budgetPanelDiff" class="budget-diff-badge" hidden></span>
           </div>
-        </summary>
+        </div>
 
         <div class="budget-body">
           <div id="budgetProofBox" class="budget-proof-box"></div>
@@ -178,83 +298,8 @@
 
           <p class="budget-disclaimer">* 금액은 환율·시기·개인 소비 성향에 따른 참고 추정치(만원 기준)이며, 비자 수수료·잔고증명 기준은 반드시 각국 공식 사이트에서 최신 확인하세요.</p>
         </div>
-      </details>
-    </section>
-
-    <section class="panel controls-panel no-print" aria-label="필터 및 도구">
-      <div class="controls-row">
-        <div class="search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-          <input id="searchInput" type="search" placeholder="항목 또는 팁 검색 (예: TFN, 보험, 유심, 전입신고)" autocomplete="off" />
-        </div>
-
-        <div class="status-filters" role="group" aria-label="완료 상태 필터">
-          <button type="button" class="chip active" data-status="all">전체</button>
-          <button type="button" class="chip" data-status="todo">미완료</button>
-          <button type="button" class="chip" data-status="done">완료</button>
-        </div>
-
-        <label class="toggle-required">
-          <input type="checkbox" id="requiredOnly" />
-          <span>필수만 보기</span>
-        </label>
-      </div>
-
-      <div class="toolbar-row">
-        <div class="toolbar-left">
-          <button type="button" id="expandAllBtn" class="btn btn-ghost btn-sm">모두 펼치기</button>
-          <button type="button" id="collapseAllBtn" class="btn btn-ghost btn-sm">모두 접기</button>
-          <button type="button" id="toggleAllTipsBtn" class="btn btn-ghost btn-sm">팁 모두 펼치기</button>
-        </div>
-        <div class="toolbar-right">
-          <button type="button" id="shareLinkBtn" class="btn btn-secondary btn-sm">링크 공유</button>
-          <button type="button" id="copyMdBtn" class="btn btn-secondary btn-sm">마크다운 복사</button>
-          <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">JSON 내보내기</button>
-          <label class="btn btn-secondary btn-sm file-label">
-            JSON 불러오기
-            <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
-          </label>
-          <button type="button" id="printBtn" class="btn btn-secondary btn-sm">인쇄</button>
-          <button type="button" id="resetBtn" class="btn btn-danger btn-sm">초기화</button>
-        </div>
       </div>
     </section>
-
-    <section class="panel add-panel no-print" aria-label="나만의 체크리스트 항목 추가">
-      <details id="addItemDetails">
-        <summary class="add-summary">
-          <span>+ 나만의 체크리스트 항목 추가하기</span>
-          <span class="add-summary-right">
-            <span class="add-summary-hint">개인 일정, 예약, 챙길 물건 등을 자유롭게 추가하세요.</span>
-            <span class="details-chevron" aria-hidden="true">▾</span>
-          </span>
-        </summary>
-        <form id="customItemForm" class="custom-form">
-          <div class="form-row">
-            <select id="customPhase" required aria-label="단계 선택"></select>
-            <input id="customTitle" type="text" placeholder="항목 제목 (예: 사랑니 발치, 홍삼 스틱 구매)" maxlength="100" required />
-            <label class="toggle-required compact">
-              <input type="checkbox" id="customRequired" />
-              <span>필수</span>
-            </label>
-            <button type="submit" class="btn btn-primary">추가</button>
-          </div>
-          <input id="customTip" type="text" class="tip-input" placeholder="메모 또는 팁 (선택 사항)" maxlength="240" />
-        </form>
-      </details>
-    </section>
-
-    <nav id="phaseNav" class="phase-nav no-print" aria-label="단계 바로가기"></nav>
-
-    <section id="phasesContainer" class="phases-container" aria-label="단계별 체크리스트"></section>
-
-    <div id="emptyState" class="panel empty-state" hidden>
-      <p>조건에 맞는 체크리스트 항목이 없습니다.</p>
-      <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-sm">필터 초기화</button>
-    </div>
 
     <div class="notice-banner">
       <strong>안내:</strong> 비자 신청 일정, 쿼터, 수수료, 보험 요건 및 거주 등록 규정은 수시로 변경될 수 있습니다. 실제 신청·출국 전 반드시 각국 공식 대사관·이민성·외교부 워킹홀리데이 인포센터의 최신 공지를 확인하세요.
