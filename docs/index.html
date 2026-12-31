@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>워킹홀리데이 체크리스트 | Working Holiday Checklist</title>
+  <meta name="description" content="출국 준비(D-90)부터 짐 싸기, 현지 초기 정착, 귀국 정리까지 한 번에 관리하는 워킹홀리데이 인터랙티브 체크리스트" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">워킹홀리데이 체크리스트</h1>
+          <p class="brand-subtitle">출국 준비부터 현지 정착·귀국까지 브라우저에 자동 저장</p>
+        </div>
+      </div>
+
+      <div class="header-actions no-print">
+        <a
+          class="icon-btn"
+          href="https://github.com/lsi111/working-holiday-checklist"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="GitHub 레포지토리 열기"
+          aria-label="GitHub 레포지토리 열기"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+          </svg>
+        </a>
+        <button id="themeToggle" class="icon-btn" type="button" title="테마 전환" aria-label="다크 모드 전환">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="panel country-panel" aria-label="국가 선택">
+      <div class="panel-header">
+        <h2 class="panel-title">목표 국가 선택</h2>
+        <span class="panel-hint">선택한 국가 전용 항목이 공통 체크리스트에 자동 병합됩니다.</span>
+      </div>
+      <div id="countryPills" class="country-pills" role="tablist" aria-label="워킹홀리데이 국가"></div>
+      <div id="countryInfo" class="country-info"></div>
+    </section>
+
+    <section class="dashboard-grid" aria-label="진행률 및 D-Day 요약">
+      <div class="panel progress-panel">
+        <div class="progress-top">
+          <div>
+            <span class="metric-label">전체 준비 진행률</span>
+            <div class="metric-value-row">
+              <strong id="progressPercent" class="metric-value">0%</strong>
+              <span id="progressCount" class="metric-sub">0 / 0 완료</span>
+            </div>
+          </div>
+          <div class="required-stat">
+            <span class="metric-label">필수 항목</span>
+            <strong id="requiredCount" class="required-value">0 / 0</strong>
+          </div>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarTrack">
+          <div id="progressBarFill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <div class="panel dday-panel">
+        <label for="departureDate" class="metric-label">출국 예정일 (D-Day)</label>
+        <div class="dday-row">
+          <input id="departureDate" type="date" class="date-input" />
+          <div id="ddayBadge" class="dday-badge">날짜 선택</div>
+        </div>
+        <p id="ddaySub" class="dday-sub">출국일을 설정하면 남은 일수를 자동으로 계산합니다.</p>
+      </div>
+    </section>
+
+    <section class="panel controls-panel no-print" aria-label="필터 및 도구">
+      <div class="controls-row">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input id="searchInput" type="search" placeholder="항목 또는 팁 검색 (예: TFN, 보험, 유심, 전입신고)" autocomplete="off" />
+        </div>
+
+        <div class="status-filters" role="group" aria-label="완료 상태 필터">
+          <button type="button" class="chip active" data-status="all">전체</button>
+          <button type="button" class="chip" data-status="todo">미완료</button>
+          <button type="button" class="chip" data-status="done">완료</button>
+        </div>
+
+        <label class="toggle-required">
+          <input type="checkbox" id="requiredOnly" />
+          <span>필수만 보기</span>
+        </label>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="toolbar-left">
+          <button type="button" id="expandAllBtn" class="btn btn-ghost btn-sm">모두 펼치기</button>
+          <button type="button" id="collapseAllBtn" class="btn btn-ghost btn-sm">모두 접기</button>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" id="copyMdBtn" class="btn btn-secondary btn-sm">마크다운 복사</button>
+          <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">JSON 내보내기</button>
+          <label class="btn btn-secondary btn-sm file-label">
+            JSON 불러오기
+            <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+          </label>
+          <button type="button" id="printBtn" class="btn btn-secondary btn-sm">인쇄</button>
+          <button type="button" id="resetBtn" class="btn btn-danger btn-sm">초기화</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel add-panel no-print" aria-label="나만의 체크리스트 항목 추가">
+      <details id="addItemDetails">
+        <summary class="add-summary">
+          <span>+ 나만의 체크리스트 항목 추가하기</span>
+          <span class="add-summary-hint">개인 일정, 예약, 챙길 물건 등을 자유롭게 추가하세요.</span>
+        </summary>
+        <form id="customItemForm" class="custom-form">
+          <div class="form-row">
+            <select id="customPhase" required aria-label="단계 선택"></select>
+            <input id="customTitle" type="text" placeholder="항목 제목 (예: 사랑니 발치, 홍삼 스틱 구매)" maxlength="100" required />
+            <label class="toggle-required compact">
+              <input type="checkbox" id="customRequired" />
+              <span>필수</span>
+            </label>
+            <button type="submit" class="btn btn-primary">추가</button>
+          </div>
+          <input id="customTip" type="text" class="tip-input" placeholder="메모 또는 팁 (선택 사항)" maxlength="240" />
+        </form>
+      </details>
+    </section>
+
+    <section id="phasesContainer" class="phases-container" aria-label="단계별 체크리스트"></section>
+
+    <div id="emptyState" class="panel empty-state" hidden>
+      <p>조건에 맞는 체크리스트 항목이 없습니다.</p>
+      <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-sm">필터 초기화</button>
+    </div>
+
+    <div class="notice-banner">
+      <strong>안내:</strong> 비자 신청 일정, 쿼터, 수수료, 보험 요건 및 거주 등록 규정은 수시로 변경될 수 있습니다. 실제 신청·출국 전 반드시 각국 공식 대사관·이민성·외교부 워킹홀리데이 인포센터의 최신 공지를 확인하세요.
+    </div>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-inner">
+      <p>데이터는 현재 브라우저(<code>localStorage</code>)에만 안전하게 저장됩니다.</p>
+      <p>
+        <a href="https://github.com/lsi111/working-holiday-checklist" target="_blank" rel="noopener noreferrer">문서 &amp; GitHub</a>
+        ·
+        <a href="https://whic.mofa.go.kr/" target="_blank" rel="noopener noreferrer">외교부 워킹홀리데이 인포센터</a>
+      </p>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
