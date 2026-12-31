@@ -21,6 +21,15 @@
   let searchQuery = "";
   let openTips = new Set();
   let toastTimer = null;
+  let mapInstance = null;
+  let tileLayer = null;
+  let markerLayer = null;
+  let markersByRegionId = {};
+  let lastMapCountry = null;
+
+  const TILE_LIGHT = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
+  const TILE_DARK = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+  const TILE_ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
 
   // Elements
   const countryPillsEl = document.getElementById("countryPills");
@@ -29,6 +38,10 @@
   const regionPillsEl = document.getElementById("regionPills");
   const customCityWrapEl = document.getElementById("customCityWrap");
   const customCityInputEl = document.getElementById("customCityInput");
+  const regionMapWrapEl = document.getElementById("regionMapWrap");
+  const regionMapTitleEl = document.getElementById("regionMapTitle");
+  const resetMapViewBtn = document.getElementById("resetMapViewBtn");
+  const regionMapEl = document.getElementById("regionMap");
   const regionInfoEl = document.getElementById("regionInfo");
   const progressPercentEl = document.getElementById("progressPercent");
   const progressCountEl = document.getElementById("progressCount");
@@ -138,6 +151,155 @@
 
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
+    updateMapTiles();
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function ensureMap() {
+    if (typeof window.L === "undefined" || !regionMapEl) {
+      if (regionMapWrapEl) regionMapWrapEl.hidden = true;
+      return null;
+    }
+    if (!mapInstance) {
+      mapInstance = window.L.map(regionMapEl, {
+        scrollWheelZoom: false,
+        zoomControl: true,
+      });
+      markerLayer = window.L.layerGroup().addTo(mapInstance);
+      updateMapTiles();
+    }
+    return mapInstance;
+  }
+
+  function updateMapTiles() {
+    if (!mapInstance || typeof window.L === "undefined") return;
+    const url = state.theme === "dark" ? TILE_DARK : TILE_LIGHT;
+    if (tileLayer) {
+      mapInstance.removeLayer(tileLayer);
+    }
+    tileLayer = window.L.tileLayer(url, {
+      attribution: TILE_ATTR,
+      maxZoom: 18,
+      subdomains: "abcd",
+    }).addTo(mapInstance);
+  }
+
+  function fitCountryBounds(c, regions) {
+    if (!mapInstance) return;
+    const coords = regions
+      .filter((r) => Array.isArray(r.coords) && r.coords.length === 2)
+      .map((r) => r.coords);
+    if (coords.length > 1) {
+      const bounds = window.L.latLngBounds(coords);
+      mapInstance.fitBounds(bounds, { padding: [46, 46], maxZoom: 6 });
+    } else if (coords.length === 1) {
+      mapInstance.setView(coords[0], c.mapView ? c.mapView.zoom : 6);
+    } else if (c.mapView) {
+      mapInstance.setView(c.mapView.center, c.mapView.zoom);
+    }
+  }
+
+  function renderRegionMap() {
+    const c = getCountryObj(state.country);
+    const regions = Array.isArray(c.regions) ? c.regions : [];
+
+    if (!regionMapWrapEl || state.country === "common" || regions.length === 0) {
+      return;
+    }
+
+    const map = ensureMap();
+    if (!map) return;
+
+    regionMapWrapEl.hidden = false;
+
+    const selectedObj = getRegionObj(state.country, state.region);
+    if (selectedObj) {
+      regionMapTitleEl.textContent = c.name + " · " + selectedObj.shortName + " 위치 표시 중";
+    } else if (state.region === "custom" && state.customCity.trim()) {
+      regionMapTitleEl.textContent = c.name + " 주요 도시 지도 (직접 입력: " + state.customCity.trim() + ")";
+    } else {
+      regionMapTitleEl.textContent = c.name + " 주요 거주 도시 지도 — 핀을 클릭해 선택하세요";
+    }
+
+    markerLayer.clearLayers();
+    markersByRegionId = {};
+
+    regions.forEach((r) => {
+      if (!Array.isArray(r.coords) || r.coords.length !== 2) return;
+      const isActive = state.region === r.id;
+      const icon = window.L.divIcon({
+        className: "wh-pin-icon",
+        html:
+          '<div class="wh-pin-wrap' +
+          (isActive ? " active" : "") +
+          '"><span class="wh-pin-dot"></span><span class="wh-pin-label">' +
+          escapeHtml(r.shortName) +
+          "</span></div>",
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+
+      const marker = window.L.marker(r.coords, {
+        icon,
+        zIndexOffset: isActive ? 1000 : 0,
+      }).addTo(markerLayer);
+
+      const popupEl = document.createElement("div");
+      const titleEl = document.createElement("div");
+      titleEl.className = "wh-popup-title";
+      titleEl.textContent = r.name;
+      const metaEl = document.createElement("div");
+      metaEl.className = "wh-popup-meta";
+      if (r.rentRange) {
+        const rentLine = document.createElement("div");
+        rentLine.textContent = "주거비: " + r.rentRange;
+        metaEl.appendChild(rentLine);
+      }
+      const transitLine = document.createElement("div");
+      transitLine.textContent = "교통: " + r.transit;
+      metaEl.appendChild(transitLine);
+      popupEl.appendChild(titleEl);
+      popupEl.appendChild(metaEl);
+
+      marker.bindPopup(popupEl, { closeButton: false, offset: [0, -8] });
+      marker.on("click", () => {
+        if (state.region !== r.id) {
+          state.region = r.id;
+          saveState();
+          renderRegionSection();
+          renderProgress();
+          renderPhases();
+        } else {
+          marker.openPopup();
+        }
+      });
+
+      markersByRegionId[r.id] = marker;
+    });
+
+    const countryChanged = lastMapCountry !== state.country;
+    lastMapCountry = state.country;
+
+    requestAnimationFrame(() => {
+      map.invalidateSize();
+      if (selectedObj && Array.isArray(selectedObj.coords)) {
+        const targetZoom = c.mapView ? Math.min(7, Math.max(c.mapView.zoom + 1, 6)) : 6;
+        map.setView(selectedObj.coords, targetZoom, { animate: !countryChanged });
+        if (markersByRegionId[selectedObj.id]) {
+          markersByRegionId[selectedObj.id].openPopup();
+        }
+      } else if (countryChanged || state.region === "all" || state.region === "custom") {
+        fitCountryBounds(c, regions);
+      }
+    });
   }
 
   function showToast(message) {
@@ -269,6 +431,7 @@
     regionInfoEl.textContent = "";
     if (state.region === "all") {
       regionInfoEl.hidden = true;
+      renderRegionMap();
       return;
     }
 
@@ -280,12 +443,14 @@
         ? c.name + " · " + customName + " 기준으로 공통 및 " + c.name + " 체크리스트를 관리합니다."
         : "도시/지역명을 입력하면 체크리스트 요약과 마크다운 복사 시 함께 표시됩니다.";
       regionInfoEl.appendChild(text);
+      renderRegionMap();
       return;
     }
 
     const r = getRegionObj(state.country, state.region);
     if (!r) {
       regionInfoEl.hidden = true;
+      renderRegionMap();
       return;
     }
 
@@ -328,6 +493,7 @@
     regionInfoEl.appendChild(summary);
     regionInfoEl.appendChild(tip);
     regionInfoEl.appendChild(disclaimer);
+    renderRegionMap();
   }
 
   function renderDday() {
@@ -753,6 +919,17 @@
   }
 
   // Event listeners
+  if (resetMapViewBtn) {
+    resetMapViewBtn.addEventListener("click", () => {
+      const c = getCountryObj(state.country);
+      const regions = Array.isArray(c.regions) ? c.regions : [];
+      if (mapInstance && regions.length > 0) {
+        mapInstance.closePopup();
+        fitCountryBounds(c, regions);
+      }
+    });
+  }
+
   customCityInputEl.addEventListener("input", () => {
     state.customCity = customCityInputEl.value.slice(0, 40);
     saveState();

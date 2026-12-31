@@ -473,6 +473,139 @@ a:hover {
   }
 }
 
+/* Interactive Country Map */
+.region-map-wrap {
+  margin-top: 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  background: var(--surface-subtle);
+}
+
+.region-map-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-subtle);
+}
+
+.region-map-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.region-map {
+  width: 100%;
+  height: 300px;
+  background: var(--surface-hover);
+  z-index: 1;
+}
+
+.wh-pin-icon {
+  background: transparent;
+  border: 0;
+}
+
+.wh-pin-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wh-pin-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
+  transition: transform 0.15s ease, background 0.15s ease;
+  flex-shrink: 0;
+}
+
+.wh-pin-label {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+  line-height: 1.35;
+}
+
+.wh-pin-wrap:hover .wh-pin-dot {
+  transform: scale(1.2);
+}
+
+.wh-pin-wrap.active .wh-pin-dot {
+  width: 18px;
+  height: 18px;
+  background: var(--teal);
+  box-shadow: 0 0 0 5px rgba(13, 148, 136, 0.28), 0 3px 10px rgba(15, 23, 42, 0.35);
+}
+
+.wh-pin-wrap.active .wh-pin-label {
+  background: var(--teal);
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+[data-theme="dark"] .wh-pin-label {
+  background: rgba(19, 28, 49, 0.92);
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+[data-theme="dark"] .wh-pin-wrap.active .wh-pin-label {
+  background: var(--teal);
+  color: #042f2e;
+  border-color: #ffffff;
+}
+
+.leaflet-popup-content-wrapper {
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+}
+
+.leaflet-popup-tip {
+  background: var(--surface);
+}
+
+.wh-popup-title {
+  font-size: 0.9rem;
+  font-weight: 750;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+
+.wh-popup-meta {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+@media (max-width: 720px) {
+  .region-map {
+    height: 240px;
+  }
+
+  .region-map-bar {
+    flex-wrap: wrap;
+  }
+}
+
 /* Dashboard Grid */
 .dashboard-grid {
   display: grid;
