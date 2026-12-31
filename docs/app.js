@@ -11,6 +11,7 @@
     customCity: "",
     departureDate: "",
     activeTab: "checklist",
+    selectedPhase: "d90",
     checked: {},
     customItems: [],
     collapsedPhases: {},
@@ -96,7 +97,11 @@
   const customTitleEl = document.getElementById("customTitle");
   const customTipEl = document.getElementById("customTip");
   const customRequiredEl = document.getElementById("customRequired");
+  const searchScopeBannerEl = document.getElementById("searchScopeBanner");
   const phasesContainerEl = document.getElementById("phasesContainer");
+  const phasePagerEl = document.getElementById("phasePager");
+  const prevPhaseBtn = document.getElementById("prevPhaseBtn");
+  const nextPhaseBtn = document.getElementById("nextPhaseBtn");
   const emptyStateEl = document.getElementById("emptyState");
   const clearFiltersBtn = document.getElementById("clearFiltersBtn");
 
@@ -130,6 +135,10 @@
   const toastEl = document.getElementById("toast");
 
   // State helpers
+  function isValidPhase(id) {
+    return id === "all" || DATA.phases.some((p) => p.id === id);
+  }
+
   function isValidCountry(id) {
     return DATA.countries.some((c) => c.id === id);
   }
@@ -197,12 +206,14 @@
       const country = isValidCountry(parsed.country) ? parsed.country : "common";
       const region = isValidRegion(country, parsed.region) ? parsed.region : "all";
       const activeTab = VALID_TABS.includes(parsed.activeTab) ? parsed.activeTab : "checklist";
+      const selectedPhase = isValidPhase(parsed.selectedPhase) ? parsed.selectedPhase : "d90";
       return {
         country,
         region,
         customCity: typeof parsed.customCity === "string" ? parsed.customCity.slice(0, 40) : "",
         departureDate: typeof parsed.departureDate === "string" ? parsed.departureDate : "",
         activeTab,
+        selectedPhase,
         checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
         customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
         collapsedPhases:
@@ -489,15 +500,23 @@
       text.className = "next-up-text";
       text.textContent = cleanDisplayTitle(item);
 
-      const phaseTag = document.createElement("span");
-      phaseTag.className = "next-up-phase";
+      const phaseTag = document.createElement("button");
+      phaseTag.type = "button";
+      phaseTag.className = "mini-btn";
       const pInfo = phaseMap[item.phaseId];
       phaseTag.textContent = pInfo ? pInfo.phase.title.split("·")[0].trim() : "";
+      phaseTag.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        selectPhase(item.phaseId);
+        const card = document.getElementById("phase-" + item.phaseId);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
 
       label.appendChild(cb);
       label.appendChild(text);
-      label.appendChild(phaseTag);
       li.appendChild(label);
+      li.appendChild(phaseTag);
       nextUpListEl.appendChild(li);
     });
   }
@@ -1128,40 +1147,95 @@
     return svg;
   }
 
+  function selectPhase(phaseId) {
+    state.selectedPhase = isValidPhase(phaseId) ? phaseId : "d90";
+    if (state.selectedPhase !== "all") {
+      state.collapsedPhases[state.selectedPhase] = false;
+      customPhaseEl.value = state.selectedPhase;
+    }
+    saveState();
+    renderPhases();
+  }
+
   function renderPhases() {
     const allActiveItems = getActiveItems();
     const recPhaseId = state.departureDate ? getRecommendedPhaseId() : null;
+    const isSearching = searchQuery.trim().length > 0;
+    const showAll = isSearching || state.selectedPhase === "all";
     const countryMap = {};
     DATA.countries.forEach((c) => {
       countryMap[c.id] = c;
     });
 
+    if (isSearching) {
+      searchScopeBannerEl.hidden = false;
+      searchScopeBannerEl.textContent =
+        "전체 단계에서 '" + searchQuery.trim() + "' 검색 결과를 표시합니다.";
+    } else {
+      searchScopeBannerEl.hidden = true;
+    }
+
+    expandAllBtn.hidden = !showAll;
+    collapseAllBtn.hidden = !showAll;
+
     phasesContainerEl.textContent = "";
     phaseNavEl.textContent = "";
-    let visiblePhaseCount = 0;
+
+    // Overall "전체 보기" pill at top of sidebar
+    const totalAll = allActiveItems.length;
+    const doneAllGlobal = allActiveItems.filter((it) => Boolean(state.checked[it.id])).length;
+    const allPill = document.createElement("button");
+    allPill.type = "button";
+    allPill.className =
+      "phase-nav-pill" +
+      (!isSearching && state.selectedPhase === "all" ? " active" : "") +
+      (totalAll > 0 && doneAllGlobal === totalAll ? " done" : "");
+    const allTop = document.createElement("div");
+    allTop.className = "phase-nav-top";
+    const allLabel = document.createElement("span");
+    allLabel.className = "phase-nav-label";
+    allLabel.textContent = "📑 전체 보기";
+    const allCount = document.createElement("span");
+    allCount.className = "phase-nav-count";
+    allCount.textContent = doneAllGlobal + "/" + totalAll;
+    allTop.appendChild(allLabel);
+    allTop.appendChild(allCount);
+    const allBar = document.createElement("div");
+    allBar.className = "phase-nav-bar";
+    const allBarFill = document.createElement("div");
+    allBarFill.className = "phase-nav-bar-fill";
+    allBarFill.style.width = (totalAll > 0 ? Math.round((doneAllGlobal / totalAll) * 100) : 0) + "%";
+    allBar.appendChild(allBarFill);
+    allPill.appendChild(allTop);
+    allPill.appendChild(allBar);
+    allPill.addEventListener("click", () => {
+      if (searchQuery) {
+        searchQuery = "";
+        searchInputEl.value = "";
+      }
+      selectPhase("all");
+    });
+    phaseNavEl.appendChild(allPill);
+
+    let visibleOnScreenCount = 0;
 
     DATA.phases.forEach((phase) => {
       const phaseAll = allActiveItems.filter((item) => item.phaseId === phase.id);
       const phaseVisible = phaseAll.filter(matchesFilters);
-      if (phaseVisible.length === 0) return;
-      visiblePhaseCount++;
-
       const doneCount = phaseAll.filter((item) => Boolean(state.checked[item.id])).length;
       const isComplete = phaseAll.length > 0 && doneCount === phaseAll.length;
       const phasePct = phaseAll.length > 0 ? Math.round((doneCount / phaseAll.length) * 100) : 0;
       const isFocus = recPhaseId === phase.id && !isComplete;
-      const isCollapsed = Boolean(state.collapsedPhases[phase.id]) && !searchQuery.trim();
+      const isSelected = !isSearching && state.selectedPhase === phase.id;
 
-      const card = document.createElement("article");
-      card.id = "phase-" + phase.id;
-      card.className =
-        "phase-card" + (isCollapsed ? " collapsed" : "") + (isFocus ? " focus-phase" : "");
-
-      // Sidebar Nav Pill
+      // Always render sidebar pill for every phase so navigation never disappears
       const navPill = document.createElement("button");
       navPill.type = "button";
       navPill.className =
-        "phase-nav-pill" + (isComplete ? " done" : "") + (isFocus ? " focus" : "");
+        "phase-nav-pill" +
+        (isSelected ? " active" : "") +
+        (isComplete ? " done" : "") +
+        (isFocus && !isSelected ? " focus" : "");
 
       const navTop = document.createElement("div");
       navTop.className = "phase-nav-top";
@@ -1185,15 +1259,29 @@
       navPill.appendChild(navTop);
       navPill.appendChild(navBar);
       navPill.addEventListener("click", () => {
-        if (state.collapsedPhases[phase.id]) {
-          state.collapsedPhases[phase.id] = false;
-          saveState();
-          card.classList.remove("collapsed");
-          header.setAttribute("aria-expanded", "true");
+        if (searchQuery) {
+          searchQuery = "";
+          searchInputEl.value = "";
         }
-        card.scrollIntoView({ behavior: "smooth", block: "start" });
+        selectPhase(phase.id);
       });
       phaseNavEl.appendChild(navPill);
+
+      if (phaseVisible.length === 0) return;
+
+      const isHiddenOnScreen = !showAll && phase.id !== state.selectedPhase;
+      if (!isHiddenOnScreen) visibleOnScreenCount++;
+      const isCollapsed = showAll
+        ? Boolean(state.collapsedPhases[phase.id]) && !isSearching
+        : false;
+
+      const card = document.createElement("article");
+      card.id = "phase-" + phase.id;
+      card.className =
+        "phase-card" +
+        (isCollapsed ? " collapsed" : "") +
+        (isFocus ? " focus-phase" : "") +
+        (isHiddenOnScreen ? " phase-hidden" : "");
 
       // Card Header
       const header = document.createElement("button");
@@ -1292,6 +1380,14 @@
           navCount.textContent = newDone + "/" + phaseAll.length;
           navBarFill.style.width = newPct + "%";
           navPill.classList.toggle("done", newDoneAll);
+
+          // Also update top "전체 보기" pill
+          const gDone = allActiveItems.filter((it) => Boolean(state.checked[it.id])).length;
+          const gTotal = allActiveItems.length;
+          const gPct = gTotal > 0 ? Math.round((gDone / gTotal) * 100) : 0;
+          allCount.textContent = gDone + "/" + gTotal;
+          allBarFill.style.width = gPct + "%";
+          allPill.classList.toggle("done", gTotal > 0 && gDone === gTotal);
 
           if (filterStatus !== "all") renderPhases();
         });
@@ -1397,7 +1493,29 @@
       phasesContainerEl.appendChild(card);
     });
 
-    emptyStateEl.hidden = visiblePhaseCount > 0;
+    emptyStateEl.hidden = visibleOnScreenCount > 0;
+
+    if (!showAll) {
+      const idx = DATA.phases.findIndex((p) => p.id === state.selectedPhase);
+      phasePagerEl.hidden = idx < 0;
+      if (idx >= 0) {
+        const prev = idx > 0 ? DATA.phases[idx - 1] : null;
+        const next = idx < DATA.phases.length - 1 ? DATA.phases[idx + 1] : null;
+        prevPhaseBtn.hidden = !prev;
+        if (prev) {
+          prevPhaseBtn.textContent = "← " + prev.icon + " " + prev.title.split("·")[0].trim();
+          prevPhaseBtn.onclick = () => selectPhase(prev.id);
+        }
+        nextPhaseBtn.hidden = !next;
+        if (next) {
+          nextPhaseBtn.textContent = next.icon + " " + next.title.split("·")[0].trim() + " →";
+          nextPhaseBtn.onclick = () => selectPhase(next.id);
+        }
+      }
+    } else {
+      phasePagerEl.hidden = true;
+    }
+
     updateToggleTipsButton();
   }
 
@@ -1604,6 +1722,7 @@
           customCity: typeof parsed.customCity === "string" ? parsed.customCity.slice(0, 40) : "",
           departureDate: typeof parsed.departureDate === "string" ? parsed.departureDate : "",
           activeTab: VALID_TABS.includes(parsed.activeTab) ? parsed.activeTab : state.activeTab,
+          selectedPhase: isValidPhase(parsed.selectedPhase) ? parsed.selectedPhase : state.selectedPhase,
           checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
           customItems: Array.isArray(parsed.customItems)
             ? parsed.customItems
@@ -1736,6 +1855,7 @@
       region: state.region,
       customCity: state.customCity,
       activeTab: state.activeTab,
+      selectedPhase: state.selectedPhase,
       budget: normalizeBudgetState(null),
     };
     openTips.clear();

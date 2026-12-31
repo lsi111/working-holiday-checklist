@@ -655,8 +655,31 @@ a:hover {
   color: var(--primary);
 }
 
+.phase-nav-pill.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);
+}
+
+.phase-nav-pill.active .phase-nav-count {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.phase-nav-pill.active .phase-nav-bar {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.phase-nav-pill.active .phase-nav-bar-fill {
+  background: #ffffff;
+}
+
 .phase-nav-pill.done {
   color: var(--success);
+}
+
+.phase-nav-pill.active.done {
+  color: #ffffff;
 }
 
 .phase-nav-top {
@@ -937,6 +960,34 @@ a:hover {
 .form-row select { min-width: 150px; }
 .form-row input[type="text"] { flex: 1; min-width: 180px; }
 .tip-input { width: 100%; }
+
+.search-scope-banner {
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  color: var(--primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.phase-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.phase-pager .btn[hidden] {
+  visibility: hidden;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+.phase-card.phase-hidden {
+  display: none;
+}
 
 /* Phase Cards */
 .phases-container {
@@ -1932,6 +1983,7 @@ a:hover {
   .tab-panel[data-panel="budget"] { display: block !important; }
   .tab-panel[data-panel="explore"] { display: none !important; }
   .checklist-layout { display: block; }
+  .phase-card.phase-hidden { display: block !important; }
   .phase-card.collapsed .phase-list { display: block !important; }
   .panel, .phase-card { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
 }
