@@ -13,6 +13,12 @@
     customItems: [],
     collapsedPhases: {},
     theme: "light",
+    budget: {
+      myBudget: "",
+      paid: {},
+      customAmounts: {},
+      customExpenses: [],
+    },
   };
 
   let state = loadState();
@@ -71,11 +77,46 @@
   const clearFiltersBtn = document.getElementById("clearFiltersBtn");
   const themeToggleBtn = document.getElementById("themeToggle");
   const toastEl = document.getElementById("toast");
+  const budgetTotalTextEl = document.getElementById("budgetTotalText");
+  const budgetPaidTextEl = document.getElementById("budgetPaidText");
+  const budgetDiffBadgeEl = document.getElementById("budgetDiffBadge");
+  const budgetProofBoxEl = document.getElementById("budgetProofBox");
+  const myBudgetInputEl = document.getElementById("myBudgetInput");
+  const budgetPaidPercentEl = document.getElementById("budgetPaidPercent");
+  const budgetProgressFillEl = document.getElementById("budgetProgressFill");
+  const resetBudgetDefaultsBtn = document.getElementById("resetBudgetDefaultsBtn");
+  const budgetListEl = document.getElementById("budgetList");
+  const customExpenseForm = document.getElementById("customExpenseForm");
+  const customExpenseGroupEl = document.getElementById("customExpenseGroup");
+  const customExpenseTitleEl = document.getElementById("customExpenseTitle");
+  const customExpenseAmountEl = document.getElementById("customExpenseAmount");
+
+  function normalizeBudgetState(raw) {
+    if (!raw || typeof raw !== "object") {
+      return { myBudget: "", paid: {}, customAmounts: {}, customExpenses: [] };
+    }
+    const groups = Array.isArray(DATA.budgetGroups) ? DATA.budgetGroups : [];
+    return {
+      myBudget: raw.myBudget === "" || raw.myBudget == null ? "" : String(Math.max(0, Math.round(Number(raw.myBudget) || 0))),
+      paid: raw.paid && typeof raw.paid === "object" ? raw.paid : {},
+      customAmounts: raw.customAmounts && typeof raw.customAmounts === "object" ? raw.customAmounts : {},
+      customExpenses: Array.isArray(raw.customExpenses)
+        ? raw.customExpenses
+            .filter((it) => it && typeof it.title === "string" && groups.some((g) => g.id === it.group))
+            .map((it) => ({
+              id: typeof it.id === "string" && it.id ? it.id : "exp-c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+              group: it.group,
+              title: it.title.slice(0, 60),
+              amount: Math.max(0, Math.round(Number(it.amount) || 0)),
+            }))
+        : [],
+    };
+  }
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { ...DEFAULT_STATE };
+      if (!raw) return { ...DEFAULT_STATE, budget: normalizeBudgetState(null) };
       const parsed = JSON.parse(raw);
       const country = isValidCountry(parsed.country) ? parsed.country : "common";
       const region = isValidRegion(country, parsed.region) ? parsed.region : "all";
@@ -88,9 +129,10 @@
         customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
         collapsedPhases: parsed.collapsedPhases && typeof parsed.collapsedPhases === "object" ? parsed.collapsedPhases : {},
         theme: parsed.theme === "dark" ? "dark" : "light",
+        budget: normalizeBudgetState(parsed.budget),
       };
     } catch {
-      return { ...DEFAULT_STATE };
+      return { ...DEFAULT_STATE, budget: normalizeBudgetState(null) };
     }
   }
 
@@ -275,6 +317,7 @@
           state.region = r.id;
           saveState();
           renderRegionSection();
+          renderBudgetSection();
           renderProgress();
           renderPhases();
         } else {
@@ -413,6 +456,7 @@
         state.region = id;
         saveState();
         renderRegionSection();
+        renderBudgetSection();
         renderProgress();
         renderPhases();
       });
@@ -797,11 +841,234 @@
     emptyStateEl.hidden = visiblePhaseCount > 0;
   }
 
+  function getDefaultExpenseAmount(cat) {
+    const c = getCountryObj(state.country);
+    const base = c.budget && c.budget.defaults && typeof c.budget.defaults[cat.id] === "number" ? c.budget.defaults[cat.id] : 0;
+    const r = getRegionObj(state.country, state.region);
+    if (cat.scalable && r && typeof r.costMultiplier === "number") {
+      return Math.max(0, Math.round((base * r.costMultiplier) / 5) * 5);
+    }
+    return base;
+  }
+
+  function getExpenseAmount(cat) {
+    const overrides = state.budget.customAmounts;
+    if (overrides && Object.prototype.hasOwnProperty.call(overrides, cat.id)) {
+      return Math.max(0, Math.round(Number(overrides[cat.id]) || 0));
+    }
+    return getDefaultExpenseAmount(cat);
+  }
+
+  function getAllBudgetItems() {
+    const c = getCountryObj(state.country);
+    const notes = (c.budget && c.budget.notes) || {};
+    const cats = Array.isArray(DATA.budgetCategories) ? DATA.budgetCategories : [];
+    const baseList = cats.map((cat) => ({
+      id: cat.id,
+      group: cat.group,
+      required: Boolean(cat.required),
+      title: cat.title,
+      note: notes[cat.id] || cat.note || "",
+      amount: getExpenseAmount(cat),
+      isCustom: false,
+    }));
+    const customList = (state.budget.customExpenses || []).map((it) => ({
+      id: it.id,
+      group: it.group,
+      required: false,
+      title: it.title,
+      note: "직접 추가한 경비 항목",
+      amount: Math.max(0, Math.round(Number(it.amount) || 0)),
+      isCustom: true,
+    }));
+    return [...baseList, ...customList];
+  }
+
+  function formatManwon(val) {
+    return Math.round(val).toLocaleString("ko-KR") + "만원";
+  }
+
+  function populateCustomExpenseGroupSelect() {
+    if (!customExpenseGroupEl) return;
+    customExpenseGroupEl.textContent = "";
+    (DATA.budgetGroups || []).forEach((g) => {
+      const opt = document.createElement("option");
+      opt.value = g.id;
+      opt.textContent = g.title;
+      customExpenseGroupEl.appendChild(opt);
+    });
+  }
+
+  function updateBudgetSummary() {
+    const items = getAllBudgetItems();
+    const total = items.reduce((sum, it) => sum + it.amount, 0);
+    const paid = items.reduce((sum, it) => sum + (state.budget.paid[it.id] ? it.amount : 0), 0);
+    const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
+
+    budgetTotalTextEl.textContent = formatManwon(total);
+    budgetPaidTextEl.textContent = formatManwon(paid);
+    budgetPaidPercentEl.textContent = pct + "%";
+    budgetProgressFillEl.style.width = pct + "%";
+
+    const myVal = state.budget.myBudget === "" ? null : Math.max(0, Math.round(Number(state.budget.myBudget) || 0));
+    if (myVal === null) {
+      budgetDiffBadgeEl.hidden = true;
+    } else {
+      const diff = myVal - total;
+      budgetDiffBadgeEl.hidden = false;
+      budgetDiffBadgeEl.className = "budget-diff-badge " + (diff >= 0 ? "ok" : "short");
+      budgetDiffBadgeEl.textContent = diff >= 0 ? "여유 +" + formatManwon(diff) : "부족 " + formatManwon(Math.abs(diff));
+    }
+  }
+
+  function renderBudgetSection() {
+    if (!budgetListEl) return;
+    const c = getCountryObj(state.country);
+    const bInfo = c.budget || {};
+
+    budgetProofBoxEl.textContent = "";
+    const line1 = document.createElement("div");
+    const s1 = document.createElement("strong");
+    s1.textContent = c.name + " 잔고증명 참고 기준: ";
+    line1.appendChild(s1);
+    line1.appendChild(document.createTextNode(bInfo.proofOfFunds || "공식 공지 확인 필요"));
+    budgetProofBoxEl.appendChild(line1);
+    if (bInfo.currencyNote) {
+      const line2 = document.createElement("div");
+      line2.textContent = bInfo.currencyNote;
+      budgetProofBoxEl.appendChild(line2);
+    }
+
+    if (document.activeElement !== myBudgetInputEl) {
+      myBudgetInputEl.value = state.budget.myBudget;
+    }
+
+    const items = getAllBudgetItems();
+    const groups = DATA.budgetGroups || [];
+    budgetListEl.textContent = "";
+
+    groups.forEach((g) => {
+      const groupItems = items.filter((it) => it.group === g.id);
+      if (groupItems.length === 0) return;
+      const groupTotal = groupItems.reduce((sum, it) => sum + it.amount, 0);
+
+      const groupEl = document.createElement("div");
+      groupEl.className = "budget-group";
+
+      const header = document.createElement("div");
+      header.className = "budget-group-header";
+      const hTitle = document.createElement("span");
+      hTitle.textContent = g.title;
+      const hSum = document.createElement("span");
+      hSum.textContent = "소계 " + formatManwon(groupTotal);
+      header.appendChild(hTitle);
+      header.appendChild(hSum);
+      groupEl.appendChild(header);
+
+      groupItems.forEach((it) => {
+        const isPaid = Boolean(state.budget.paid[it.id]);
+        const row = document.createElement("div");
+        row.className = "budget-row" + (isPaid ? " paid" : "");
+
+        const left = document.createElement("label");
+        left.className = "budget-row-left";
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = isPaid;
+        cb.addEventListener("change", () => {
+          if (cb.checked) state.budget.paid[it.id] = true;
+          else delete state.budget.paid[it.id];
+          saveState();
+          row.classList.toggle("paid", cb.checked);
+          updateBudgetSummary();
+        });
+
+        const textWrap = document.createElement("div");
+        textWrap.className = "budget-row-text";
+        const titleLine = document.createElement("div");
+        titleLine.className = "budget-row-title-line";
+        const badge = document.createElement("span");
+        badge.className = "badge " + (it.isCustom ? "badge-custom" : it.required ? "badge-required" : "badge-optional");
+        badge.textContent = it.isCustom ? "추가" : it.required ? "필수" : "선택";
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "budget-row-title";
+        titleSpan.textContent = it.title;
+        titleLine.appendChild(badge);
+        titleLine.appendChild(titleSpan);
+        textWrap.appendChild(titleLine);
+
+        if (it.note) {
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "budget-row-note";
+          noteDiv.textContent = it.note;
+          textWrap.appendChild(noteDiv);
+        }
+
+        left.appendChild(cb);
+        left.appendChild(textWrap);
+
+        const right = document.createElement("div");
+        right.className = "budget-row-right";
+        const amtWrap = document.createElement("div");
+        amtWrap.className = "budget-amount-wrap";
+        const numInput = document.createElement("input");
+        numInput.type = "number";
+        numInput.min = "0";
+        numInput.step = "5";
+        numInput.value = String(it.amount);
+        numInput.setAttribute("aria-label", it.title + " 금액(만원)");
+        numInput.addEventListener("input", () => {
+          const val = Math.max(0, Math.round(Number(numInput.value) || 0));
+          if (it.isCustom) {
+            const target = state.budget.customExpenses.find((x) => x.id === it.id);
+            if (target) target.amount = val;
+          } else {
+            state.budget.customAmounts[it.id] = val;
+          }
+          it.amount = val;
+          saveState();
+          const newGroupSum = groupItems.reduce((sum, item) => sum + item.amount, 0);
+          hSum.textContent = "소계 " + formatManwon(newGroupSum);
+          updateBudgetSummary();
+        });
+        const unit = document.createElement("span");
+        unit.textContent = "만원";
+        amtWrap.appendChild(numInput);
+        amtWrap.appendChild(unit);
+        right.appendChild(amtWrap);
+
+        if (it.isCustom) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "mini-btn delete";
+          delBtn.textContent = "삭제";
+          delBtn.addEventListener("click", () => {
+            state.budget.customExpenses = state.budget.customExpenses.filter((x) => x.id !== it.id);
+            delete state.budget.paid[it.id];
+            saveState();
+            renderBudgetSection();
+            showToast("추가 경비 항목을 삭제했습니다.");
+          });
+          right.appendChild(delBtn);
+        }
+
+        row.appendChild(left);
+        row.appendChild(right);
+        groupEl.appendChild(row);
+      });
+
+      budgetListEl.appendChild(groupEl);
+    });
+
+    updateBudgetSummary();
+  }
+
   function renderAll() {
     applyTheme();
     renderCountryPills();
     renderCountryInfo();
     renderRegionSection();
+    renderBudgetSection();
     renderDday();
     renderProgress();
     renderPhases();
@@ -831,6 +1098,20 @@
         lines.push("- [" + mark + "] " + req + it.title);
       });
       lines.push("");
+    });
+
+    const bItems = getAllBudgetItems();
+    const bTotal = bItems.reduce((sum, it) => sum + it.amount, 0);
+    const bPaid = bItems.reduce((sum, it) => sum + (state.budget.paid[it.id] ? it.amount : 0), 0);
+    lines.push("## 예산 · 필요경비 체크 (참고 추정치)");
+    lines.push("- 총 필요 추정액: " + formatManwon(bTotal));
+    lines.push("- 확보/결제 완료: " + formatManwon(bPaid));
+    if (state.budget.myBudget !== "") {
+      lines.push("- 내 준비 예산: " + formatManwon(Number(state.budget.myBudget) || 0));
+    }
+    bItems.forEach((it) => {
+      const mark = state.budget.paid[it.id] ? "x" : " ";
+      lines.push("- [" + mark + "] " + it.title + " — " + formatManwon(it.amount));
     });
 
     return lines.join("\n").trim();
@@ -907,6 +1188,7 @@
             : [],
           collapsedPhases: parsed.collapsedPhases && typeof parsed.collapsedPhases === "object" ? parsed.collapsedPhases : {},
           theme: parsed.theme === "dark" ? "dark" : state.theme,
+          budget: normalizeBudgetState(parsed.budget),
         };
         saveState();
         renderAll();
@@ -919,6 +1201,43 @@
   }
 
   // Event listeners
+  if (myBudgetInputEl) {
+    myBudgetInputEl.addEventListener("input", () => {
+      state.budget.myBudget = myBudgetInputEl.value === "" ? "" : String(Math.max(0, Math.round(Number(myBudgetInputEl.value) || 0)));
+      saveState();
+      updateBudgetSummary();
+    });
+  }
+
+  if (resetBudgetDefaultsBtn) {
+    resetBudgetDefaultsBtn.addEventListener("click", () => {
+      state.budget.customAmounts = {};
+      saveState();
+      renderBudgetSection();
+      showToast("선택한 국가·도시 기준 기본 경비로 재설정했습니다.");
+    });
+  }
+
+  if (customExpenseForm) {
+    customExpenseForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = customExpenseTitleEl.value.trim();
+      if (!title) return;
+      const amount = Math.max(0, Math.round(Number(customExpenseAmountEl.value) || 0));
+      state.budget.customExpenses.push({
+        id: "exp-c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        group: customExpenseGroupEl.value,
+        title,
+        amount,
+      });
+      saveState();
+      customExpenseTitleEl.value = "";
+      customExpenseAmountEl.value = "";
+      renderBudgetSection();
+      showToast("새 경비 항목을 추가했습니다!");
+    });
+  }
+
   if (resetMapViewBtn) {
     resetMapViewBtn.addEventListener("click", () => {
       const c = getCountryObj(state.country);
@@ -1011,6 +1330,7 @@
       country: currentCountry,
       region: currentRegion,
       customCity: currentCustomCity,
+      budget: normalizeBudgetState(null),
     };
     openTips.clear();
     saveState();
@@ -1059,5 +1379,6 @@
 
   // Init
   populateCustomPhaseSelect();
+  populateCustomExpenseGroupSelect();
   renderAll();
 })();

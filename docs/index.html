@@ -112,6 +112,60 @@
       </div>
     </section>
 
+    <section class="panel budget-panel" aria-label="예산 및 필요경비 체크">
+      <details id="budgetDetails" open>
+        <summary class="budget-summary">
+          <div class="budget-summary-left">
+            <span class="budget-icon" aria-hidden="true">💰</span>
+            <div>
+              <h2 class="budget-title">예산 · 필요경비 체크</h2>
+              <p class="budget-subtitle">국가·도시 물가 수준에 맞춰 기본값이 자동 연동됩니다.</p>
+            </div>
+          </div>
+          <div class="budget-summary-stats">
+            <span class="budget-stat-pill">총 필요 <strong id="budgetTotalText">0만원</strong></span>
+            <span class="budget-stat-pill paid">확보/결제 <strong id="budgetPaidText">0만원</strong></span>
+            <span id="budgetDiffBadge" class="budget-diff-badge" hidden></span>
+          </div>
+        </summary>
+
+        <div class="budget-body">
+          <div id="budgetProofBox" class="budget-proof-box"></div>
+
+          <div class="budget-toolbar no-print">
+            <div class="budget-target-wrap">
+              <label for="myBudgetInput" class="budget-target-label">내 준비 예산 (만원)</label>
+              <input id="myBudgetInput" type="number" min="0" step="10" placeholder="예: 1000" class="budget-target-input" />
+            </div>
+            <div class="budget-bar-wrap">
+              <div class="budget-bar-meta">
+                <span>확보/결제 진행률</span>
+                <strong id="budgetPaidPercent">0%</strong>
+              </div>
+              <div class="progress-track thin">
+                <div id="budgetProgressFill" class="progress-fill budget"></div>
+              </div>
+            </div>
+            <button type="button" id="resetBudgetDefaultsBtn" class="btn btn-secondary btn-sm">국가·도시 기본값 적용</button>
+          </div>
+
+          <div id="budgetList" class="budget-list"></div>
+
+          <form id="customExpenseForm" class="budget-custom-form no-print">
+            <select id="customExpenseGroup" aria-label="경비 분류"></select>
+            <input id="customExpenseTitle" type="text" placeholder="추가 경비 항목 (예: 중고차 구매, 어학원 4주)" maxlength="60" required />
+            <div class="budget-amount-wrap">
+              <input id="customExpenseAmount" type="number" min="0" step="1" placeholder="금액" required aria-label="금액(만원)" />
+              <span>만원</span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">경비 추가</button>
+          </form>
+
+          <p class="budget-disclaimer">* 금액은 환율·시기·개인 소비 성향에 따른 참고 추정치(만원 기준)이며, 비자 수수료·잔고증명 기준은 반드시 각국 공식 사이트에서 최신 확인하세요.</p>
+        </div>
+      </details>
+    </section>
+
     <section class="panel controls-panel no-print" aria-label="필터 및 도구">
       <div class="controls-row">
         <div class="search-wrap">
