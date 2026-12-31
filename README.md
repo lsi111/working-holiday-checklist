@@ -17,7 +17,7 @@
 ### 1. 인터랙티브 웹 체크리스트 (추천)
 별도 설치 없이 브라우저에서 바로 국가를 선택하고 체크 상태를 자동 저장(`localStorage`)할 수 있습니다.
 - **[웹 체크리스트 열기 → `https://lsi111.github.io/working-holiday-checklist/`](https://lsi111.github.io/working-holiday-checklist/)**
-- 주요 기능: 국가별 자동 병합 체크리스트, D-Day 계산기, 전체/단계별 진행률, 필수 항목 필터 & 검색, 항목별 팁 펼치기, 나만의 항목 추가/삭제, 마크다운 복사, JSON 백업/복원, 다크 모드 및 인쇄 지원.
+- 주요 기능: 국가 및 **거주 예정 지역(도시) 선택**(직접 입력 포함), 지역별 맞춤 항목 자동 병합, **현지 생활 종합 체크리스트**(주거·식생활·건강·금융·교통·직장·커뮤니티·여가), D-Day 계산기, 전체/단계별 진행률, 필수 항목 필터 & 검색, 항목별 팁 펼치기, 나만의 항목 추가/삭제, 마크다운 복사, JSON 백업/복원, 다크 모드 및 인쇄 지원.
 
 ### 2. GitHub Issue로 관리하기
 이 레포지토리를 Fork한 뒤 **Issues → New Issue → "내 워킹홀리데이 체크리스트"** 템플릿을 사용하면, GitHub 이슈 안에서 진행률을 추적할 수 있습니다.
@@ -36,6 +36,7 @@
 | 출국 전 | [`checklists/01-pre-departure.md`](./checklists/01-pre-departure.md) | D-90 ~ 출국일 타임라인 (비자, 보험, 항공권, 서류, 금융, 통신) |
 | 짐 싸기 | [`checklists/02-packing-list.md`](./checklists/02-packing-list.md) | 기내 필수 서류, 전자기기, 의류, 상비약, 한국 식품, 수하물 주의사항 |
 | 현지 정착 | [`checklists/03-arrival-settlement.md`](./checklists/03-arrival-settlement.md) | 입국 후 1~2주 (유심, 은행, 세금번호/거주등록, 교통카드, 집·구직) |
+| 현지 생활 | [`checklists/05-daily-living.md`](./checklists/05-daily-living.md) | 주거·살림, 식생활·장보기, 건강·안전, 금융·가계부, 교통, 노동권리, 커뮤니티, 여가 |
 | 귀국 준비 | [`checklists/04-returning-home.md`](./checklists/04-returning-home.md) | 세금 환급/연금 정산, 각종 해지, 보증금 정산, 전출신고, 짐 처분 |
 
 ### 국가별 핵심 가이드
@@ -64,7 +65,8 @@ working-holiday-checklist/
 │   ├── 01-pre-departure.md
 │   ├── 02-packing-list.md
 │   ├── 03-arrival-settlement.md
-│   └── 04-returning-home.md
+│   ├── 04-returning-home.md
+│   └── 05-daily-living.md
 ├── countries/
 │   ├── australia.md
 │   ├── canada.md

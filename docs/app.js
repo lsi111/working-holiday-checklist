@@ -6,6 +6,8 @@
 
   const DEFAULT_STATE = {
     country: "common",
+    region: "all",
+    customCity: "",
     departureDate: "",
     checked: {},
     customItems: [],
@@ -23,6 +25,11 @@
   // Elements
   const countryPillsEl = document.getElementById("countryPills");
   const countryInfoEl = document.getElementById("countryInfo");
+  const regionSectionEl = document.getElementById("regionSection");
+  const regionPillsEl = document.getElementById("regionPills");
+  const customCityWrapEl = document.getElementById("customCityWrap");
+  const customCityInputEl = document.getElementById("customCityInput");
+  const regionInfoEl = document.getElementById("regionInfo");
   const progressPercentEl = document.getElementById("progressPercent");
   const progressCountEl = document.getElementById("progressCount");
   const requiredCountEl = document.getElementById("requiredCount");
@@ -57,8 +64,12 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...DEFAULT_STATE };
       const parsed = JSON.parse(raw);
+      const country = isValidCountry(parsed.country) ? parsed.country : "common";
+      const region = isValidRegion(country, parsed.region) ? parsed.region : "all";
       return {
-        country: isValidCountry(parsed.country) ? parsed.country : "common",
+        country,
+        region,
+        customCity: typeof parsed.customCity === "string" ? parsed.customCity.slice(0, 40) : "",
         departureDate: typeof parsed.departureDate === "string" ? parsed.departureDate : "",
         checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
         customItems: Array.isArray(parsed.customItems) ? parsed.customItems : [],
@@ -86,14 +97,37 @@
     return DATA.countries.find((c) => c.id === id) || DATA.countries[0];
   }
 
+  function isValidRegion(countryId, regionId) {
+    if (!regionId || regionId === "all" || regionId === "custom") return true;
+    const c = getCountryObj(countryId);
+    return Array.isArray(c.regions) && c.regions.some((r) => r.id === regionId);
+  }
+
+  function getRegionObj(countryId, regionId) {
+    const c = getCountryObj(countryId);
+    if (!Array.isArray(c.regions)) return null;
+    return c.regions.find((r) => r.id === regionId) || null;
+  }
+
+  function getRegionLabel() {
+    if (state.country === "common" || state.region === "all") return "";
+    if (state.region === "custom") return state.customCity.trim() || "기타 지역";
+    const r = getRegionObj(state.country, state.region);
+    return r ? r.shortName : "";
+  }
+
   function getActiveItems() {
-    const baseItems = DATA.items.filter(
-      (item) => item.country === "common" || (state.country !== "common" && item.country === state.country)
-    );
+    const baseItems = DATA.items.filter((item) => {
+      if (item.country === "common") return true;
+      if (state.country === "common" || item.country !== state.country) return false;
+      if (item.region) return state.region !== "all" && state.region !== "custom" && item.region === state.region;
+      return true;
+    });
     const custom = state.customItems.map((item) => ({
       id: item.id,
       phaseId: item.phaseId,
       country: "custom",
+      region: "",
       required: Boolean(item.required),
       title: String(item.title || ""),
       tip: String(item.tip || ""),
@@ -134,9 +168,13 @@
       btn.appendChild(flagSpan);
       btn.appendChild(nameSpan);
       btn.addEventListener("click", () => {
-        state.country = c.id;
-        saveState();
-        renderAll();
+        if (state.country !== c.id) {
+          state.country = c.id;
+          state.region = "all";
+          state.customCity = "";
+          saveState();
+          renderAll();
+        }
       });
 
       countryPillsEl.appendChild(btn);
@@ -188,6 +226,99 @@
     countryInfoEl.appendChild(meta);
     countryInfoEl.appendChild(links);
     countryInfoEl.appendChild(summary);
+  }
+
+  function renderRegionSection() {
+    const c = getCountryObj(state.country);
+    const regions = Array.isArray(c.regions) ? c.regions : [];
+
+    if (state.country === "common" || regions.length === 0) {
+      regionSectionEl.hidden = true;
+      return;
+    }
+
+    regionSectionEl.hidden = false;
+    regionPillsEl.textContent = "";
+
+    const addRegionPill = (id, label) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "region-pill" + (state.region === id ? " active" : "");
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", state.region === id ? "true" : "false");
+      btn.textContent = label;
+      btn.addEventListener("click", () => {
+        state.region = id;
+        saveState();
+        renderRegionSection();
+        renderProgress();
+        renderPhases();
+      });
+      regionPillsEl.appendChild(btn);
+    };
+
+    addRegionPill("all", "전체 / 미정");
+    regions.forEach((r) => addRegionPill(r.id, r.name));
+    addRegionPill("custom", "직접 입력");
+
+    customCityWrapEl.hidden = state.region !== "custom";
+    if (customCityInputEl.value !== state.customCity) {
+      customCityInputEl.value = state.customCity;
+    }
+
+    regionInfoEl.textContent = "";
+    if (state.region === "all") {
+      regionInfoEl.hidden = true;
+      return;
+    }
+
+    if (state.region === "custom") {
+      regionInfoEl.hidden = false;
+      const customName = state.customCity.trim();
+      const text = document.createElement("div");
+      text.textContent = customName
+        ? c.name + " · " + customName + " 기준으로 공통 및 " + c.name + " 체크리스트를 관리합니다."
+        : "도시/지역명을 입력하면 체크리스트 요약과 마크다운 복사 시 함께 표시됩니다.";
+      regionInfoEl.appendChild(text);
+      return;
+    }
+
+    const r = getRegionObj(state.country, state.region);
+    if (!r) {
+      regionInfoEl.hidden = true;
+      return;
+    }
+
+    regionInfoEl.hidden = false;
+    const meta = document.createElement("div");
+    meta.className = "region-meta";
+
+    const addMeta = (label, value) => {
+      const span = document.createElement("span");
+      const strong = document.createElement("strong");
+      strong.textContent = label + " ";
+      span.appendChild(strong);
+      span.appendChild(document.createTextNode(value));
+      meta.appendChild(span);
+    };
+
+    addMeta("교통:", r.transit);
+    addMeta("생활비:", r.livingCost);
+    addMeta("날씨:", r.weather);
+
+    const summary = document.createElement("div");
+    summary.textContent = r.summary;
+
+    const tip = document.createElement("div");
+    tip.className = "region-tip";
+    const tipStrong = document.createElement("strong");
+    tipStrong.textContent = "지역 팁: ";
+    tip.appendChild(tipStrong);
+    tip.appendChild(document.createTextNode(r.tip));
+
+    regionInfoEl.appendChild(meta);
+    regionInfoEl.appendChild(summary);
+    regionInfoEl.appendChild(tip);
   }
 
   function renderDday() {
@@ -407,6 +538,12 @@
           customBadge.className = "badge badge-custom";
           customBadge.textContent = "내 항목";
           titleRow.appendChild(customBadge);
+        } else if (item.region && countryMap[item.country]) {
+          const rObj = getRegionObj(item.country, item.region);
+          const rBadge = document.createElement("span");
+          rBadge.className = "badge badge-region";
+          rBadge.textContent = rObj ? rObj.shortName : countryMap[item.country].name;
+          titleRow.appendChild(rBadge);
         } else if (item.country !== "common" && countryMap[item.country]) {
           const cBadge = document.createElement("span");
           cBadge.className = "badge badge-country";
@@ -489,6 +626,7 @@
     applyTheme();
     renderCountryPills();
     renderCountryInfo();
+    renderRegionSection();
     renderDday();
     renderProgress();
     renderPhases();
@@ -496,9 +634,11 @@
 
   function generateMarkdown() {
     const c = getCountryObj(state.country);
+    const regionLabel = getRegionLabel();
+    const headerLabel = regionLabel ? c.name + " · " + regionLabel : c.name;
     const items = getActiveItems();
     const lines = [];
-    lines.push("# 워킹홀리데이 체크리스트 (" + c.name + ")");
+    lines.push("# 워킹홀리데이 체크리스트 (" + headerLabel + ")");
     if (state.departureDate) {
       lines.push("- 출국 예정일: " + state.departureDate);
     }
@@ -571,8 +711,12 @@
       try {
         const parsed = JSON.parse(String(reader.result || ""));
         if (!parsed || typeof parsed !== "object") throw new Error("invalid");
+        const nextCountry = isValidCountry(parsed.country) ? parsed.country : state.country;
+        const nextRegion = isValidRegion(nextCountry, parsed.region) ? parsed.region : "all";
         state = {
-          country: isValidCountry(parsed.country) ? parsed.country : state.country,
+          country: nextCountry,
+          region: nextRegion,
+          customCity: typeof parsed.customCity === "string" ? parsed.customCity.slice(0, 40) : "",
           departureDate: typeof parsed.departureDate === "string" ? parsed.departureDate : "",
           checked: parsed.checked && typeof parsed.checked === "object" ? parsed.checked : {},
           customItems: Array.isArray(parsed.customItems)
@@ -600,6 +744,22 @@
   }
 
   // Event listeners
+  customCityInputEl.addEventListener("input", () => {
+    state.customCity = customCityInputEl.value.slice(0, 40);
+    saveState();
+    const customName = state.customCity.trim();
+    const c = getCountryObj(state.country);
+    if (state.region === "custom") {
+      regionInfoEl.hidden = false;
+      regionInfoEl.textContent = "";
+      const text = document.createElement("div");
+      text.textContent = customName
+        ? c.name + " · " + customName + " 기준으로 공통 및 " + c.name + " 체크리스트를 관리합니다."
+        : "도시/지역명을 입력하면 체크리스트 요약과 마크다운 복사 시 함께 표시됩니다.";
+      regionInfoEl.appendChild(text);
+    }
+  });
+
   departureDateEl.addEventListener("change", () => {
     state.departureDate = departureDateEl.value;
     saveState();
@@ -654,6 +814,8 @@
     if (!ok) return;
     const currentTheme = state.theme;
     const currentCountry = state.country;
+    const currentRegion = state.region;
+    const currentCustomCity = state.customCity;
     state = {
       ...DEFAULT_STATE,
       checked: {},
@@ -661,6 +823,8 @@
       collapsedPhases: {},
       theme: currentTheme,
       country: currentCountry,
+      region: currentRegion,
+      customCity: currentCustomCity,
     };
     openTips.clear();
     saveState();
