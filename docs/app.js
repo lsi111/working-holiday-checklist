@@ -27,6 +27,7 @@
   let searchQuery = "";
   let openTips = new Set();
   let toastTimer = null;
+  let prevProgressPercent = null;
   let mapInstance = null;
   let tileLayer = null;
   let markerLayer = null;
@@ -40,6 +41,11 @@
   // Elements
   const countryPillsEl = document.getElementById("countryPills");
   const countryInfoEl = document.getElementById("countryInfo");
+  const headerContextEl = document.getElementById("headerContext");
+  const compareCountriesBtn = document.getElementById("compareCountriesBtn");
+  const compareModalEl = document.getElementById("compareModal");
+  const closeCompareModalBtn = document.getElementById("closeCompareModalBtn");
+  const compareTableWrapEl = document.getElementById("compareTableWrap");
   const regionSectionEl = document.getElementById("regionSection");
   const regionPillsEl = document.getElementById("regionPills");
   const customCityWrapEl = document.getElementById("customCityWrap");
@@ -54,6 +60,8 @@
   const requiredCountEl = document.getElementById("requiredCount");
   const progressBarTrackEl = document.getElementById("progressBarTrack");
   const progressBarFillEl = document.getElementById("progressBarFill");
+  const progressRingCircleEl = document.getElementById("progressRingCircle");
+  const progressRingLabelEl = document.getElementById("progressRingLabel");
   const departureDateEl = document.getElementById("departureDate");
   const ddayBadgeEl = document.getElementById("ddayBadge");
   const ddaySubEl = document.getElementById("ddaySub");
@@ -62,6 +70,8 @@
   const requiredOnlyEl = document.getElementById("requiredOnly");
   const expandAllBtn = document.getElementById("expandAllBtn");
   const collapseAllBtn = document.getElementById("collapseAllBtn");
+  const toggleAllTipsBtn = document.getElementById("toggleAllTipsBtn");
+  const shareLinkBtn = document.getElementById("shareLinkBtn");
   const copyMdBtn = document.getElementById("copyMdBtn");
   const exportJsonBtn = document.getElementById("exportJsonBtn");
   const importJsonInput = document.getElementById("importJsonInput");
@@ -72,9 +82,11 @@
   const customTitleEl = document.getElementById("customTitle");
   const customTipEl = document.getElementById("customTip");
   const customRequiredEl = document.getElementById("customRequired");
+  const phaseNavEl = document.getElementById("phaseNav");
   const phasesContainerEl = document.getElementById("phasesContainer");
   const emptyStateEl = document.getElementById("emptyState");
   const clearFiltersBtn = document.getElementById("clearFiltersBtn");
+  const scrollTopBtn = document.getElementById("scrollTopBtn");
   const themeToggleBtn = document.getElementById("themeToggle");
   const toastEl = document.getElementById("toast");
   const budgetTotalTextEl = document.getElementById("budgetTotalText");
@@ -579,6 +591,20 @@
     }
   }
 
+  function renderHeaderContext() {
+    if (!headerContextEl) return;
+    const c = getCountryObj(state.country);
+    const regionLabel = getRegionLabel();
+    const items = getActiveItems();
+    const done = items.filter((item) => Boolean(state.checked[item.id])).length;
+    const pct = items.length > 0 ? Math.round((done / items.length) * 100) : 0;
+    const parts = [c.flag + " " + c.name];
+    if (regionLabel) parts.push(regionLabel);
+    parts.push(pct + "%");
+    headerContextEl.textContent = parts.join(" · ");
+    headerContextEl.hidden = false;
+  }
+
   function renderProgress() {
     const items = getActiveItems();
     const total = items.length;
@@ -593,6 +619,19 @@
     requiredCountEl.textContent = reqDone + " / " + reqItems.length;
     progressBarFillEl.style.width = percent + "%";
     progressBarTrackEl.setAttribute("aria-valuenow", String(percent));
+
+    if (progressRingCircleEl && progressRingLabelEl) {
+      const circumference = 150.8;
+      progressRingCircleEl.style.strokeDashoffset = String(circumference * (1 - percent / 100));
+      progressRingCircleEl.classList.toggle("complete", percent === 100);
+      progressRingLabelEl.textContent = percent + "%";
+    }
+
+    if (prevProgressPercent !== null && prevProgressPercent < 100 && percent === 100 && total > 0) {
+      showToast("축하합니다! 선택한 체크리스트를 100% 완료했습니다!");
+    }
+    prevProgressPercent = percent;
+    renderHeaderContext();
   }
 
   function populateCustomPhaseSelect() {
@@ -643,6 +682,7 @@
     });
 
     phasesContainerEl.textContent = "";
+    if (phaseNavEl) phaseNavEl.textContent = "";
     let visiblePhaseCount = 0;
 
     DATA.phases.forEach((phase) => {
@@ -654,10 +694,42 @@
 
       const doneCount = phaseAll.filter((item) => Boolean(state.checked[item.id])).length;
       const isComplete = phaseAll.length > 0 && doneCount === phaseAll.length;
+      const phasePct = phaseAll.length > 0 ? Math.round((doneCount / phaseAll.length) * 100) : 0;
       const isCollapsed = Boolean(state.collapsedPhases[phase.id]) && !searchQuery.trim();
 
       const card = document.createElement("article");
+      card.id = "phase-" + phase.id;
       card.className = "phase-card" + (isCollapsed ? " collapsed" : "");
+
+      let navPill = null;
+      let navCountSpan = null;
+      if (phaseNavEl) {
+        navPill = document.createElement("button");
+        navPill.type = "button";
+        navPill.className = "phase-nav-pill" + (isComplete ? " done" : "");
+        const shortTitle = phase.title.split("·")[0].trim();
+        const iconSpan = document.createElement("span");
+        iconSpan.textContent = phase.icon;
+        iconSpan.setAttribute("aria-hidden", "true");
+        const labelSpan = document.createElement("span");
+        labelSpan.textContent = shortTitle;
+        navCountSpan = document.createElement("span");
+        navCountSpan.className = "phase-nav-count";
+        navCountSpan.textContent = doneCount + "/" + phaseAll.length;
+        navPill.appendChild(iconSpan);
+        navPill.appendChild(labelSpan);
+        navPill.appendChild(navCountSpan);
+        navPill.addEventListener("click", () => {
+          if (state.collapsedPhases[phase.id]) {
+            state.collapsedPhases[phase.id] = false;
+            saveState();
+            card.classList.remove("collapsed");
+            header.setAttribute("aria-expanded", "true");
+          }
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        phaseNavEl.appendChild(navPill);
+      }
 
       const header = document.createElement("button");
       header.type = "button";
@@ -706,6 +778,13 @@
         header.setAttribute("aria-expanded", card.classList.contains("collapsed") ? "false" : "true");
       });
 
+      const miniBar = document.createElement("div");
+      miniBar.className = "phase-mini-bar";
+      const miniFill = document.createElement("div");
+      miniFill.className = "phase-mini-fill" + (isComplete ? " complete" : "");
+      miniFill.style.width = phasePct + "%";
+      miniBar.appendChild(miniFill);
+
       const list = document.createElement("ul");
       list.className = "phase-list";
 
@@ -731,10 +810,18 @@
           renderProgress();
           li.classList.toggle("checked", checkbox.checked);
 
-          // Update phase counter badge
+          // Update phase counter badge, mini bar, and quick nav pill
           const newDone = phaseAll.filter((it) => Boolean(state.checked[it.id])).length;
+          const newDoneAll = newDone === phaseAll.length;
+          const newPct = phaseAll.length > 0 ? Math.round((newDone / phaseAll.length) * 100) : 0;
           badge.textContent = newDone + " / " + phaseAll.length;
-          badge.classList.toggle("complete", newDone === phaseAll.length);
+          badge.classList.toggle("complete", newDoneAll);
+          miniFill.style.width = newPct + "%";
+          miniFill.classList.toggle("complete", newDoneAll);
+          if (navPill && navCountSpan) {
+            navCountSpan.textContent = newDone + "/" + phaseAll.length;
+            navPill.classList.toggle("done", newDoneAll);
+          }
 
           if (filterStatus !== "all") {
             renderPhases();
@@ -834,11 +921,120 @@
       });
 
       card.appendChild(header);
+      card.appendChild(miniBar);
       card.appendChild(list);
       phasesContainerEl.appendChild(card);
     });
 
+    if (phaseNavEl) {
+      phaseNavEl.hidden = visiblePhaseCount === 0;
+    }
     emptyStateEl.hidden = visiblePhaseCount > 0;
+    updateToggleTipsButton();
+  }
+
+  function updateToggleTipsButton() {
+    if (!toggleAllTipsBtn) return;
+    const tipIds = getActiveItems().filter((it) => it.tip && it.tip.trim()).map((it) => it.id);
+    const allOpen = tipIds.length > 0 && tipIds.every((id) => openTips.has(id));
+    toggleAllTipsBtn.textContent = allOpen ? "팁 모두 접기" : "팁 모두 펼치기";
+  }
+
+  function openCompareModal() {
+    if (!compareModalEl || !compareTableWrapEl) return;
+    compareTableWrapEl.textContent = "";
+
+    const table = document.createElement("table");
+    table.className = "compare-table";
+
+    const thead = document.createElement("thead");
+    const hRow = document.createElement("tr");
+    ["국가 · 비자", "예상 총 자금*", "잔고증명 참고*", "대표 도시", "전압 · 긴급전화"].forEach((label) => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      hRow.appendChild(th);
+    });
+    thead.appendChild(hRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    DATA.countries
+      .filter((c) => c.id !== "common")
+      .forEach((c) => {
+        const tr = document.createElement("tr");
+        if (state.country === c.id) tr.className = "active";
+
+        const tdCountry = document.createElement("td");
+        tdCountry.className = "compare-country-cell";
+        tdCountry.textContent = c.flag + " " + c.name;
+        const visaSub = document.createElement("div");
+        visaSub.style.fontSize = "0.73rem";
+        visaSub.style.fontWeight = "500";
+        visaSub.style.color = "var(--text-muted)";
+        visaSub.textContent = c.visa;
+        tdCountry.appendChild(visaSub);
+
+        const defaultTotal = c.budget && c.budget.defaults
+          ? Object.values(c.budget.defaults).reduce((s, n) => s + n, 0)
+          : 0;
+        const tdTotal = document.createElement("td");
+        tdTotal.textContent = "약 " + formatManwon(defaultTotal);
+
+        const tdProof = document.createElement("td");
+        tdProof.textContent = c.budget && c.budget.proofOfFunds ? c.budget.proofOfFunds.replace(/\s*\([^)]*확인[^)]*\)/g, "") : "-";
+
+        const tdCities = document.createElement("td");
+        tdCities.textContent = (c.regions || []).map((r) => r.shortName).join(", ");
+
+        const tdMeta = document.createElement("td");
+        tdMeta.textContent = c.voltage + " / " + c.emergency;
+
+        tr.appendChild(tdCountry);
+        tr.appendChild(tdTotal);
+        tr.appendChild(tdProof);
+        tr.appendChild(tdCities);
+        tr.appendChild(tdMeta);
+
+        tr.addEventListener("click", () => {
+          state.country = c.id;
+          state.region = "all";
+          state.customCity = "";
+          saveState();
+          renderAll();
+          closeCompareModal();
+          showToast(c.flag + " " + c.name + " 체크리스트로 전환했습니다.");
+        });
+
+        tbody.appendChild(tr);
+      });
+
+    table.appendChild(tbody);
+    compareTableWrapEl.appendChild(table);
+    compareModalEl.hidden = false;
+  }
+
+  function closeCompareModal() {
+    if (compareModalEl) compareModalEl.hidden = true;
+  }
+
+  function shareCurrentLink() {
+    const params = new URLSearchParams();
+    if (state.country && state.country !== "common") {
+      params.set("country", state.country);
+      if (state.region && state.region !== "all" && state.region !== "custom") {
+        params.set("region", state.region);
+      }
+    }
+    const qs = params.toString();
+    const url = window.location.origin + window.location.pathname + (qs ? "?" + qs : "");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard
+        .writeText(url)
+        .then(() => showToast("현재 국가·도시 선택 링크를 복사했습니다!"))
+        .catch(() => fallbackCopy(url));
+    } else {
+      fallbackCopy(url);
+    }
   }
 
   function getDefaultExpenseAmount(cat) {
@@ -1304,6 +1500,43 @@
     renderPhases();
   });
 
+  if (toggleAllTipsBtn) {
+    toggleAllTipsBtn.addEventListener("click", () => {
+      const tipIds = getActiveItems().filter((it) => it.tip && it.tip.trim()).map((it) => it.id);
+      const allOpen = tipIds.length > 0 && tipIds.every((id) => openTips.has(id));
+      if (allOpen) openTips.clear();
+      else tipIds.forEach((id) => openTips.add(id));
+      renderPhases();
+    });
+  }
+
+  if (shareLinkBtn) shareLinkBtn.addEventListener("click", shareCurrentLink);
+  if (compareCountriesBtn) compareCountriesBtn.addEventListener("click", openCompareModal);
+  if (closeCompareModalBtn) closeCompareModalBtn.addEventListener("click", closeCompareModal);
+  if (compareModalEl) {
+    compareModalEl.addEventListener("click", (e) => {
+      if (e.target === compareModalEl) closeCompareModal();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && compareModalEl && !compareModalEl.hidden) {
+      closeCompareModal();
+    }
+  });
+
+  if (scrollTopBtn) {
+    window.addEventListener(
+      "scroll",
+      () => {
+        scrollTopBtn.hidden = window.scrollY < 420;
+      },
+      { passive: true }
+    );
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
   copyMdBtn.addEventListener("click", copyMarkdown);
   exportJsonBtn.addEventListener("click", exportJson);
 
@@ -1377,7 +1610,20 @@
     applyTheme();
   });
 
-  // Init
+  // Init (support ?country=au&region=au-sydney deep links)
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const qCountry = params.get("country");
+    if (qCountry && isValidCountry(qCountry)) {
+      state.country = qCountry;
+      const qRegion = params.get("region");
+      state.region = qRegion && isValidRegion(qCountry, qRegion) ? qRegion : "all";
+      saveState();
+    }
+  } catch {
+    // ignore URL parse errors
+  }
+
   populateCustomPhaseSelect();
   populateCustomExpenseGroupSelect();
   renderAll();

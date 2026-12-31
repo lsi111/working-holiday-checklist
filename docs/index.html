@@ -26,6 +26,8 @@
         </div>
       </div>
 
+      <div id="headerContext" class="header-context" hidden></div>
+
       <div class="header-actions no-print">
         <a
           class="icon-btn"
@@ -55,8 +57,11 @@
   <main class="container main-content">
     <section class="panel country-panel" aria-label="국가 선택">
       <div class="panel-header">
-        <h2 class="panel-title">목표 국가 선택</h2>
-        <span class="panel-hint">선택한 국가 전용 항목이 공통 체크리스트에 자동 병합됩니다.</span>
+        <div>
+          <h2 class="panel-title">목표 국가 선택</h2>
+          <span class="panel-hint">선택한 국가 전용 항목이 공통 체크리스트에 자동 병합됩니다.</span>
+        </div>
+        <button type="button" id="compareCountriesBtn" class="btn btn-secondary btn-sm no-print">9개국 한눈에 비교</button>
       </div>
       <div id="countryPills" class="country-pills" role="tablist" aria-label="워킹홀리데이 국가"></div>
       <div id="countryInfo" class="country-info"></div>
@@ -85,11 +90,20 @@
     <section class="dashboard-grid" aria-label="진행률 및 D-Day 요약">
       <div class="panel progress-panel">
         <div class="progress-top">
-          <div>
-            <span class="metric-label">전체 준비 진행률</span>
-            <div class="metric-value-row">
-              <strong id="progressPercent" class="metric-value">0%</strong>
-              <span id="progressCount" class="metric-sub">0 / 0 완료</span>
+          <div class="progress-left">
+            <div class="progress-ring-wrap" aria-hidden="true">
+              <svg class="progress-ring" viewBox="0 0 60 60">
+                <circle class="progress-ring-bg" cx="30" cy="30" r="24" />
+                <circle id="progressRingCircle" class="progress-ring-circle" cx="30" cy="30" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8" />
+              </svg>
+              <span id="progressRingLabel" class="progress-ring-label">0%</span>
+            </div>
+            <div>
+              <span class="metric-label">전체 준비 진행률</span>
+              <div class="metric-value-row">
+                <strong id="progressPercent" class="metric-value">0%</strong>
+                <span id="progressCount" class="metric-sub">0 / 0 완료</span>
+              </div>
             </div>
           </div>
           <div class="required-stat">
@@ -126,6 +140,7 @@
             <span class="budget-stat-pill">총 필요 <strong id="budgetTotalText">0만원</strong></span>
             <span class="budget-stat-pill paid">확보/결제 <strong id="budgetPaidText">0만원</strong></span>
             <span id="budgetDiffBadge" class="budget-diff-badge" hidden></span>
+            <span class="details-chevron" aria-hidden="true">▾</span>
           </div>
         </summary>
 
@@ -192,8 +207,10 @@
         <div class="toolbar-left">
           <button type="button" id="expandAllBtn" class="btn btn-ghost btn-sm">모두 펼치기</button>
           <button type="button" id="collapseAllBtn" class="btn btn-ghost btn-sm">모두 접기</button>
+          <button type="button" id="toggleAllTipsBtn" class="btn btn-ghost btn-sm">팁 모두 펼치기</button>
         </div>
         <div class="toolbar-right">
+          <button type="button" id="shareLinkBtn" class="btn btn-secondary btn-sm">링크 공유</button>
           <button type="button" id="copyMdBtn" class="btn btn-secondary btn-sm">마크다운 복사</button>
           <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">JSON 내보내기</button>
           <label class="btn btn-secondary btn-sm file-label">
@@ -210,7 +227,10 @@
       <details id="addItemDetails">
         <summary class="add-summary">
           <span>+ 나만의 체크리스트 항목 추가하기</span>
-          <span class="add-summary-hint">개인 일정, 예약, 챙길 물건 등을 자유롭게 추가하세요.</span>
+          <span class="add-summary-right">
+            <span class="add-summary-hint">개인 일정, 예약, 챙길 물건 등을 자유롭게 추가하세요.</span>
+            <span class="details-chevron" aria-hidden="true">▾</span>
+          </span>
         </summary>
         <form id="customItemForm" class="custom-form">
           <div class="form-row">
@@ -226,6 +246,8 @@
         </form>
       </details>
     </section>
+
+    <nav id="phaseNav" class="phase-nav no-print" aria-label="단계 바로가기"></nav>
 
     <section id="phasesContainer" class="phases-container" aria-label="단계별 체크리스트"></section>
 
@@ -249,6 +271,22 @@
       </p>
     </div>
   </footer>
+
+  <button type="button" id="scrollTopBtn" class="scroll-top-btn no-print" hidden aria-label="맨 위로 이동" title="맨 위로">↑</button>
+
+  <div id="compareModal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="compareModalTitle" class="modal-title">9개국 워킹홀리데이 한눈에 비교</h2>
+          <p class="modal-subtitle">국가를 클릭하면 해당 국가 체크리스트로 바로 전환됩니다.</p>
+        </div>
+        <button type="button" id="closeCompareModalBtn" class="icon-btn" aria-label="닫기">✕</button>
+      </div>
+      <div id="compareTableWrap" class="compare-table-wrap"></div>
+      <p class="modal-footnote">* 예상 자금과 잔고증명 기준은 환율·정책 변경에 따른 참고치이며, 신청 전 공식 사이트 확인이 필요합니다.</p>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
