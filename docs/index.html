@@ -5,6 +5,81 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>워킹홀리데이 체크리스트 | Working Holiday Checklist</title>
   <meta name="description" content="출국 준비(D-90)부터 짐 싸기, 현지 초기 정착, 생활, 예산, 귀국 정리까지 한 번에 관리하는 워킹홀리데이 인터랙티브 체크리스트" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="canonical" href="https://lsi111.github.io/working-holiday-checklist/" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+
+  <!-- Open Graph / Social Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:site_name" content="워킹홀리데이 체크리스트" />
+  <meta property="og:title" content="워킹홀리데이 체크리스트 · 9개국 36개 도시 맞춤 준비" />
+  <meta property="og:description" content="1분 도시 추천 퀴즈, 인터랙티브 지도, 물가 연동 예산 계산기, 보딩패스 이미지 & 캘린더(.ics) 내보내기까지 무료·오프라인 지원." />
+  <meta property="og:url" content="https://lsi111.github.io/working-holiday-checklist/" />
+  <meta property="og:image" content="https://lsi111.github.io/working-holiday-checklist/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="워킹홀리데이 체크리스트 · 9개국 36개 도시 맞춤 준비" />
+  <meta name="twitter:description" content="출국 준비부터 현지 정착·예산·귀국까지 한 번에 관리하는 무료 워홀 플래너" />
+  <meta name="twitter:image" content="https://lsi111.github.io/working-holiday-checklist/assets/og-image.png" />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "워킹홀리데이 체크리스트",
+      "url": "https://lsi111.github.io/working-holiday-checklist/",
+      "applicationCategory": "TravelApplication",
+      "operatingSystem": "Web, iOS, Android",
+      "inLanguage": "ko",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "KRW"
+      },
+      "description": "9개국 36개 도시 맞춤 워킹홀리데이 체크리스트, 지도, 예산 계산기, 1분 도시 추천 퀴즈, 보딩패스 이미지 및 캘린더(.ics) 내보내기."
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "워킹홀리데이 준비는 출국 얼마 전부터 시작해야 하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "국가별 비자 모집·예약 일정에 맞춰 최소 D-90(3개월 전)부터 여권 유효기간, 비자 승인, 예산 계획을 점검하고, D-60부터 항공권·초기 숙소·보험을 준비하는 것이 안전합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "지원하는 워킹홀리데이 국가는 어디인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "호주, 캐나다, 일본, 뉴질랜드, 영국, 독일, 아일랜드, 프랑스, 스페인 총 9개국과 36개 주요 도시의 체크리스트·지도·주거비 참고 범위를 지원합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "로그인 없이도 체크 기록과 예산이 저장되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 모든 체크 상태·출국일·예산 데이터는 현재 브라우저(localStorage)에 자동 저장되며, PWA 오프라인 캐시로 인터넷이 끊긴 기내나 공항에서도 열람할 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "초기 정착 자금은 얼마 정도 필요한가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "국가·도시와 환율에 따라 다르지만 보통 600만~1,370만원 수준(비자·항공·보험·임시숙소·보증금·초기 2개월 생활비·비상금 포함)으로 예산 탭에서 도시별 기본 추정치를 확인할 수 있습니다."
+          }
+        }
+      ]
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" />
@@ -27,6 +102,7 @@
       </div>
 
       <div class="header-actions no-print">
+        <button type="button" id="quizOpenBtn" class="btn btn-primary btn-sm">✨ 도시 추천</button>
         <button type="button" id="compareCountriesBtn" class="btn btn-secondary btn-sm">9개국 비교</button>
 
         <div class="menu-wrap">
@@ -34,8 +110,12 @@
             관리 · 내보내기 ▾
           </button>
           <div id="manageMenu" class="dropdown-menu" role="menu" hidden>
+            <button type="button" id="boardingPassBtn" class="menu-item" role="menuitem">✈️ 보딩패스 이미지 저장</button>
+            <button type="button" id="exportIcsBtn" class="menu-item" role="menuitem">📅 출국 타임라인 캘린더 (.ics)</button>
+            <button type="button" id="copyCommunityBtn" class="menu-item" role="menuitem">💬 카페·블로그·카톡 서식 복사</button>
+            <button type="button" id="copyMdBtn" class="menu-item" role="menuitem">📋 노션·마크다운 복사</button>
             <button type="button" id="shareLinkBtn" class="menu-item" role="menuitem">🔗 현재 링크 공유</button>
-            <button type="button" id="copyMdBtn" class="menu-item" role="menuitem">📋 마크다운 복사</button>
+            <div class="menu-divider"></div>
             <button type="button" id="exportJsonBtn" class="menu-item" role="menuitem">💾 JSON 백업 내보내기</button>
             <label class="menu-item" role="menuitem" tabindex="0">
               📂 JSON 백업 불러오기
@@ -106,7 +186,10 @@
           <input id="departureDate" type="date" class="date-input compact" />
           <span id="ddayBadge" class="dday-badge">미정</span>
         </div>
-        <span id="ddaySub" class="tile-micro">날짜를 고르면 단계를 추천합니다</span>
+        <div class="dday-meta-row">
+          <span id="ddaySub" class="tile-micro">날짜를 고르면 단계를 추천합니다</span>
+          <button type="button" id="quickIcsBtn" class="quick-ics-btn no-print" hidden>📅 캘린더</button>
+        </div>
       </div>
 
       <button type="button" id="jumpBudgetBtn" class="summary-tile budget-tile">
@@ -226,7 +309,10 @@
             <h2 class="panel-title">목표 국가 선택</h2>
             <span class="panel-hint">국가를 고르면 아래 지도와 도시 목록, 체크리스트가 즉시 연동됩니다.</span>
           </div>
-          <button type="button" id="exploreCompareBtn" class="btn btn-secondary btn-sm">9개국 표로 비교</button>
+          <div class="explore-header-actions">
+            <button type="button" id="exploreQuizBtn" class="btn btn-primary btn-sm">✨ 1분 도시 추천</button>
+            <button type="button" id="exploreCompareBtn" class="btn btn-secondary btn-sm">9개국 표로 비교</button>
+          </div>
         </div>
         <div id="countryPills" class="country-pills" role="tablist" aria-label="워킹홀리데이 국가"></div>
         <div id="countryInfo" class="country-info"></div>
@@ -303,6 +389,17 @@
             <button type="submit" class="btn btn-primary btn-sm">경비 추가</button>
           </form>
 
+          <details id="partnerGuideDetails" class="partner-guide-card no-print">
+            <summary class="partner-guide-summary">
+              <span id="partnerGuideTitle">선택한 국가 준비 필수 서비스 비교 가이드</span>
+              <span class="partner-guide-hint">보험 · eSIM · 해외송금 · 카드 · 숙소 ▾</span>
+            </summary>
+            <div class="partner-guide-body">
+              <div id="partnerGuideList" class="partner-grid"></div>
+              <p id="partnerDisclosure" class="partner-disclosure"></p>
+            </div>
+          </details>
+
           <p class="budget-disclaimer">* 금액은 환율·시기·개인 소비 성향에 따른 참고 추정치(만원 기준)이며, 비자 수수료·잔고증명 기준은 반드시 각국 공식 사이트에서 최신 확인하세요.</p>
         </div>
       </div>
@@ -340,10 +437,56 @@
     </div>
   </div>
 
+  <div id="quizModal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <div>
+          <h2 id="quizModalTitle" class="modal-title">✨ 1분 워홀 국가·도시 추천 퀴즈</h2>
+          <p id="quizStepLabel" class="modal-subtitle">5가지 질문으로 36개 도시 중 나와 맞는 곳을 찾아드려요.</p>
+        </div>
+        <button type="button" id="closeQuizModalBtn" class="icon-btn" aria-label="닫기">✕</button>
+      </div>
+      <div class="progress-track thin">
+        <div id="quizProgressFill" class="progress-fill quiz"></div>
+      </div>
+      <div id="quizBody" class="quiz-body"></div>
+    </div>
+  </div>
+
+  <div id="boardingPassModal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="bpModalTitle">
+    <div class="modal-card modal-bp">
+      <div class="modal-header">
+        <div>
+          <h2 id="bpModalTitle" class="modal-title">✈️ 내 워홀 출국 보딩패스 만들기</h2>
+          <p class="modal-subtitle">인스타 스토리(9:16) · 네이버 카페/오픈채팅(1:1) 공유용 고화질 PNG 저장</p>
+        </div>
+        <button type="button" id="closeBoardingModalBtn" class="icon-btn" aria-label="닫기">✕</button>
+      </div>
+      <div class="bp-controls">
+        <div class="status-filters" role="group" aria-label="이미지 비율">
+          <button type="button" id="bpRatioSquare" class="chip active">1:1 피드·카페</button>
+          <button type="button" id="bpRatioStory" class="chip">9:16 스토리</button>
+        </div>
+        <input id="bpNicknameInput" type="text" class="bp-nick-input" placeholder="탑승객 이름/닉네임 (선택, 최대 16자)" maxlength="16" />
+        <label class="toggle-required">
+          <input type="checkbox" id="bpShowBudget" />
+          <span>예산 확보율 % 표시</span>
+        </label>
+        <button type="button" id="downloadBoardingPassBtn" class="btn btn-primary btn-sm">PNG 이미지 저장</button>
+      </div>
+      <div class="bp-canvas-wrap">
+        <canvas id="boardingPassCanvas" class="bp-canvas"></canvas>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="./data.js"></script>
+  <script src="./partners.js"></script>
+  <script src="./quiz.js"></script>
+  <script src="./export-tools.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

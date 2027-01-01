@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lsi111.github.io/working-holiday-checklist/sitemap.xml

@@ -36,6 +36,9 @@
   let markerLayer = null;
   let markersByRegionId = {};
   let lastMapCountry = null;
+  let quizStep = 0;
+  let quizAnswers = {};
+  let bpRatio = "1:1";
 
   const TILE_LIGHT = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
   const TILE_DARK = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
@@ -52,6 +55,7 @@
   const departureDateEl = document.getElementById("departureDate");
   const ddayBadgeEl = document.getElementById("ddayBadge");
   const ddaySubEl = document.getElementById("ddaySub");
+  const quickIcsBtn = document.getElementById("quickIcsBtn");
   const jumpBudgetBtn = document.getElementById("jumpBudgetBtn");
   const budgetTotalTextEl = document.getElementById("budgetTotalText");
   const budgetPaidTextEl = document.getElementById("budgetPaidText");
@@ -64,6 +68,30 @@
   const tabChecklistEl = document.getElementById("tabChecklist");
   const tabExploreEl = document.getElementById("tabExplore");
   const tabBudgetEl = document.getElementById("tabBudget");
+
+  const quizOpenBtn = document.getElementById("quizOpenBtn");
+  const exploreQuizBtn = document.getElementById("exploreQuizBtn");
+  const quizModalEl = document.getElementById("quizModal");
+  const closeQuizModalBtn = document.getElementById("closeQuizModalBtn");
+  const quizProgressFillEl = document.getElementById("quizProgressFill");
+  const quizStepLabelEl = document.getElementById("quizStepLabel");
+  const quizBodyEl = document.getElementById("quizBody");
+
+  const boardingPassBtn = document.getElementById("boardingPassBtn");
+  const boardingPassModalEl = document.getElementById("boardingPassModal");
+  const closeBoardingModalBtn = document.getElementById("closeBoardingModalBtn");
+  const bpRatioSquareBtn = document.getElementById("bpRatioSquare");
+  const bpRatioStoryBtn = document.getElementById("bpRatioStory");
+  const bpNicknameInputEl = document.getElementById("bpNicknameInput");
+  const bpShowBudgetEl = document.getElementById("bpShowBudget");
+  const boardingPassCanvasEl = document.getElementById("boardingPassCanvas");
+  const downloadBoardingPassBtn = document.getElementById("downloadBoardingPassBtn");
+
+  const exportIcsBtn = document.getElementById("exportIcsBtn");
+  const copyCommunityBtn = document.getElementById("copyCommunityBtn");
+  const partnerGuideTitleEl = document.getElementById("partnerGuideTitle");
+  const partnerGuideListEl = document.getElementById("partnerGuideList");
+  const partnerDisclosureEl = document.getElementById("partnerDisclosure");
 
   const compareCountriesBtn = document.getElementById("compareCountriesBtn");
   const exploreCompareBtn = document.getElementById("exploreCompareBtn");
@@ -377,6 +405,13 @@
     const regionLabel = getRegionLabel();
     tabDestBadgeEl.textContent =
       state.country === "common" ? "공통" : regionLabel || c.name;
+
+    // Dynamic page title for better SEO / bookmark clarity
+    const titleDest =
+      state.country === "common"
+        ? "워킹홀리데이 체크리스트"
+        : (regionLabel ? c.name + " " + regionLabel : c.name) + " 워킹홀리데이 체크리스트";
+    document.title = titleDest + " | Working Holiday Checklist";
   }
 
   // D-Day & Progress
@@ -388,8 +423,10 @@
     if (diffDays === null) {
       ddayBadgeEl.textContent = "미정";
       ddaySubEl.textContent = "날짜를 고르면 단계를 추천합니다";
+      quickIcsBtn.hidden = true;
       return;
     }
+    quickIcsBtn.hidden = false;
 
     if (diffDays > 0) {
       ddayBadgeEl.textContent = "D-" + diffDays;
@@ -600,11 +637,21 @@
   }
 
   function ensureMap() {
-    if (typeof window.L === "undefined" || !regionMapEl) {
-      if (regionMapWrapEl) regionMapWrapEl.hidden = true;
-      return null;
+    if (!regionMapEl) return null;
+    if (typeof window.L === "undefined" || !navigator.onLine) {
+      if (!mapInstance) {
+        regionMapEl.textContent = "";
+        const note = document.createElement("div");
+        note.className = "map-offline-note";
+        note.textContent =
+          "오프라인 상태에서는 지도가 표시되지 않지만, 도시 정보·체크리스트·예산은 정상 사용 가능합니다.";
+        regionMapEl.appendChild(note);
+        return null;
+      }
+      if (typeof window.L === "undefined") return null;
     }
     if (!mapInstance) {
+      regionMapEl.textContent = "";
       mapInstance = window.L.map(regionMapEl, {
         scrollWheelZoom: false,
         zoomControl: true,
@@ -1104,6 +1151,336 @@
     });
 
     updateBudgetSummary();
+    renderPartnerGuide();
+  }
+
+  function renderPartnerGuide() {
+    if (!partnerGuideListEl || !window.WH_PARTNERS) return;
+    const P = window.WH_PARTNERS;
+    const c = getCountryObj(state.country);
+    partnerGuideTitleEl.textContent = c.name + " 준비 필수 서비스 비교 가이드";
+    partnerDisclosureEl.textContent = P.hasAnyAffiliate()
+      ? P.disclosureAffiliate
+      : P.disclosureOfficial;
+
+    partnerGuideListEl.textContent = "";
+    P.categories.forEach((cat) => {
+      const matched = P.items.filter(
+        (it) =>
+          it.category === cat.id &&
+          (it.countries.includes(state.country) ||
+            (state.country === "common" && it.countries.includes("common")))
+      );
+      if (matched.length === 0) return;
+
+      const catWrap = document.createElement("div");
+      const catTitle = document.createElement("div");
+      catTitle.className = "partner-cat-title";
+      catTitle.textContent = cat.icon + " " + cat.label;
+      catWrap.appendChild(catTitle);
+
+      const list = document.createElement("div");
+      list.className = "partner-cat-list";
+      matched.forEach((it) => {
+        const resolved = P.resolveLink(it);
+        const card = document.createElement("div");
+        card.className = "partner-item";
+
+        const top = document.createElement("div");
+        top.className = "partner-item-top";
+        const name = document.createElement("span");
+        name.className = "partner-name";
+        name.textContent = it.name;
+
+        const link = document.createElement("a");
+        link.className = "partner-link";
+        link.href = resolved.href;
+        link.target = "_blank";
+        link.rel = resolved.isAffiliate
+          ? "noopener noreferrer sponsored"
+          : "noopener noreferrer";
+        link.textContent = resolved.isAffiliate ? "제휴 보기 ↗" : "공식 사이트 ↗";
+        link.addEventListener("click", () => {
+          if (typeof window.WH_TRACK === "function") {
+            window.WH_TRACK("partner_click", {
+              id: it.id,
+              category: it.category,
+              country: state.country,
+              affiliate: resolved.isAffiliate,
+            });
+          }
+        });
+
+        top.appendChild(name);
+        top.appendChild(link);
+
+        const summary = document.createElement("div");
+        summary.className = "partner-summary";
+        summary.textContent = it.summary;
+
+        const check = document.createElement("div");
+        check.className = "partner-check";
+        check.textContent = "확인 포인트: " + it.checkPoint;
+
+        card.appendChild(top);
+        card.appendChild(summary);
+        card.appendChild(check);
+        list.appendChild(card);
+      });
+
+      catWrap.appendChild(list);
+      partnerGuideListEl.appendChild(catWrap);
+    });
+  }
+
+  // 1-Minute Quiz Modal
+  function openQuizModal() {
+    if (!window.WH_QUIZ) return;
+    quizStep = 0;
+    quizAnswers = {};
+    quizModalEl.hidden = false;
+    renderQuizView();
+  }
+
+  function closeQuizModal() {
+    quizModalEl.hidden = true;
+  }
+
+  function renderQuizView() {
+    const Q = window.WH_QUIZ;
+    const total = Q.questions.length;
+    quizBodyEl.textContent = "";
+
+    if (quizStep < total) {
+      const q = Q.questions[quizStep];
+      quizProgressFillEl.style.width = Math.round(((quizStep + 1) / total) * 100) + "%";
+      quizStepLabelEl.textContent = "질문 " + (quizStep + 1) + " / " + total;
+
+      const h3 = document.createElement("h3");
+      h3.className = "quiz-question";
+      h3.textContent = q.title;
+      quizBodyEl.appendChild(h3);
+
+      const opts = document.createElement("div");
+      opts.className = "quiz-options";
+      q.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className =
+          "quiz-option-btn" + (quizAnswers[q.id] === opt.value ? " selected" : "");
+        const lSpan = document.createElement("span");
+        lSpan.className = "quiz-opt-label";
+        lSpan.textContent = opt.label;
+        const dSpan = document.createElement("span");
+        dSpan.className = "quiz-opt-desc";
+        dSpan.textContent = opt.desc;
+        btn.appendChild(lSpan);
+        btn.appendChild(dSpan);
+        btn.addEventListener("click", () => {
+          quizAnswers[q.id] = opt.value;
+          quizStep++;
+          renderQuizView();
+        });
+        opts.appendChild(btn);
+      });
+      quizBodyEl.appendChild(opts);
+
+      const nav = document.createElement("div");
+      nav.className = "quiz-nav-row";
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "btn btn-ghost btn-sm";
+      prevBtn.textContent = "← 이전";
+      prevBtn.disabled = quizStep === 0;
+      prevBtn.style.visibility = quizStep === 0 ? "hidden" : "visible";
+      prevBtn.addEventListener("click", () => {
+        quizStep = Math.max(0, quizStep - 1);
+        renderQuizView();
+      });
+      nav.appendChild(prevBtn);
+      quizBodyEl.appendChild(nav);
+      return;
+    }
+
+    // Results screen
+    quizProgressFillEl.style.width = "100%";
+    quizStepLabelEl.textContent = "분석 완료! 36개 도시 중 잘 맞는 Top 3입니다.";
+    const top3 = Q.scoreRegions(quizAnswers, DATA);
+
+    if (typeof window.WH_TRACK === "function" && top3[0]) {
+      window.WH_TRACK("quiz_complete", {
+        topCountry: top3[0].country.id,
+        topRegion: top3[0].region.id,
+      });
+    }
+
+    const wrap = document.createElement("div");
+    wrap.className = "quiz-results";
+    top3.forEach((res, idx) => {
+      const card = document.createElement("div");
+      card.className = "quiz-result-card" + (idx === 0 ? " top1" : "");
+
+      const head = document.createElement("div");
+      head.className = "quiz-result-head";
+      const title = document.createElement("div");
+      title.className = "quiz-result-title";
+      title.textContent =
+        (idx === 0 ? "🥇 " : idx === 1 ? "🥈 " : "🥉 ") +
+        res.country.flag +
+        " " +
+        res.country.name +
+        " · " +
+        res.region.name;
+
+      const applyBtn = document.createElement("button");
+      applyBtn.type = "button";
+      applyBtn.className = "btn " + (idx === 0 ? "btn-primary" : "btn-secondary") + " btn-sm";
+      applyBtn.textContent = "이 도시로 시작";
+      applyBtn.addEventListener("click", () => {
+        state.country = res.country.id;
+        state.region = res.region.id;
+        state.customCity = "";
+        saveState();
+        closeQuizModal();
+        renderAll();
+        setActiveTab("checklist");
+        showToast(res.country.name + " · " + res.region.shortName + " 맞춤 체크리스트를 적용했습니다!");
+        if (typeof window.WH_TRACK === "function") {
+          window.WH_TRACK("quiz_apply", { country: res.country.id, region: res.region.id });
+        }
+      });
+
+      head.appendChild(title);
+      head.appendChild(applyBtn);
+
+      const meta = document.createElement("div");
+      meta.className = "quiz-result-meta";
+      meta.textContent =
+        "참고 주거비 " +
+        (res.region.rentRange || res.region.livingCost) +
+        "  ·  예상 총 초기자금 약 " +
+        formatManwon(res.estimatedTotal);
+
+      const tags = document.createElement("div");
+      tags.className = "quiz-tags";
+      res.matchTags.forEach((tag) => {
+        const sp = document.createElement("span");
+        sp.className = "badge " + (idx === 0 ? "badge-country" : "badge-region");
+        sp.textContent = tag;
+        tags.appendChild(sp);
+      });
+
+      card.appendChild(head);
+      card.appendChild(meta);
+      card.appendChild(tags);
+      wrap.appendChild(card);
+    });
+    quizBodyEl.appendChild(wrap);
+
+    const footer = document.createElement("div");
+    footer.className = "quiz-nav-row";
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "btn btn-ghost btn-sm";
+    retryBtn.textContent = "↺ 다시 테스트";
+    retryBtn.addEventListener("click", () => {
+      quizStep = 0;
+      quizAnswers = {};
+      renderQuizView();
+    });
+
+    const shareResBtn = document.createElement("button");
+    shareResBtn.type = "button";
+    shareResBtn.className = "btn btn-secondary btn-sm";
+    shareResBtn.textContent = "🔗 1위 추천 링크 복사";
+    shareResBtn.addEventListener("click", () => {
+      if (!top3[0]) return;
+      const url = window.WH_EXPORT.buildShareUrl(top3[0].country.id, top3[0].region.id, {
+        ref: "quiz",
+      });
+      copyText(url, "추천 도시 링크를 복사했습니다!");
+    });
+
+    footer.appendChild(retryBtn);
+    footer.appendChild(shareResBtn);
+    quizBodyEl.appendChild(footer);
+  }
+
+  // Boarding Pass Modal
+  function getBoardingPassOpts() {
+    const c = getCountryObj(state.country);
+    const items = getActiveItems();
+    const total = items.length;
+    const done = items.filter((it) => Boolean(state.checked[it.id])).length;
+    const reqItems = items.filter((it) => it.required);
+    const reqDone = reqItems.filter((it) => Boolean(state.checked[it.id])).length;
+    const bItems = getAllBudgetItems();
+    const bTotal = bItems.reduce((s, it) => s + it.amount, 0);
+    const bPaid = bItems.reduce((s, it) => s + (state.budget.paid[it.id] ? it.amount : 0), 0);
+    return {
+      ratio: bpRatio,
+      country: c,
+      regionId: state.region,
+      regionLabel: getRegionLabel(),
+      departureDate: state.departureDate,
+      ddayText: ddayBadgeEl.textContent,
+      nickname: bpNicknameInputEl.value,
+      percent: total > 0 ? Math.round((done / total) * 100) : 0,
+      done,
+      total,
+      reqDone,
+      reqTotal: reqItems.length,
+      showBudget: bpShowBudgetEl.checked,
+      budgetPercent: bTotal > 0 ? Math.min(100, Math.round((bPaid / bTotal) * 100)) : 0,
+    };
+  }
+
+  function renderBoardingPassPreview() {
+    if (!window.WH_EXPORT || !boardingPassCanvasEl) return;
+    window.WH_EXPORT.drawBoardingPass(boardingPassCanvasEl, getBoardingPassOpts());
+  }
+
+  function openBoardingPassModal() {
+    boardingPassModalEl.hidden = false;
+    renderBoardingPassPreview();
+  }
+
+  function closeBoardingPassModal() {
+    boardingPassModalEl.hidden = true;
+  }
+
+  function handleExportIcs() {
+    if (!state.departureDate) {
+      showToast("먼저 상단에서 출국 예정일을 선택해 주세요.");
+      departureDateEl.focus();
+      return;
+    }
+    const res = window.WH_EXPORT.buildIcsContent({
+      country: getCountryObj(state.country),
+      regionId: state.region,
+      regionLabel: getRegionLabel(),
+      departureDate: state.departureDate,
+      items: getActiveItems(),
+      checked: state.checked,
+      cleanTitleFn: cleanDisplayTitle,
+    });
+    if (res.count === 0) {
+      showToast("남은 향후 일정이 없습니다. 출국일을 확인해 주세요.");
+      return;
+    }
+    const blob = new Blob([res.icsText], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = res.filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast("캘린더 일정 " + res.count + "개를 .ics 파일로 저장했습니다!");
+    if (typeof window.WH_TRACK === "function") {
+      window.WH_TRACK("ics_export", { country: state.country, count: res.count });
+    }
   }
 
   // Checklist Phases
@@ -1646,6 +2023,16 @@
       lines.push("- [" + mark + "] " + it.title + " — " + formatManwon(it.amount));
     });
 
+    if (window.WH_EXPORT) {
+      lines.push("");
+      lines.push(
+        "---",
+        "출처: [워킹홀리데이 체크리스트](" +
+          window.WH_EXPORT.buildShareUrl(c.id, state.region, { ref: "md" }) +
+          ")"
+      );
+    }
+
     return lines.join("\n").trim();
   }
 
@@ -1686,6 +2073,9 @@
     }
     if (state.activeTab && state.activeTab !== "checklist") {
       params.set("tab", state.activeTab);
+    }
+    if (state.activeTab === "checklist" && state.selectedPhase && state.selectedPhase !== "d90") {
+      params.set("phase", state.selectedPhase);
     }
     const qs = params.toString();
     const url = window.location.origin + window.location.pathname + (qs ? "?" + qs : "");
@@ -1798,6 +2188,75 @@
 
   compareCountriesBtn.addEventListener("click", openCompareModal);
   exploreCompareBtn.addEventListener("click", openCompareModal);
+  quizOpenBtn.addEventListener("click", openQuizModal);
+  exploreQuizBtn.addEventListener("click", openQuizModal);
+  closeQuizModalBtn.addEventListener("click", closeQuizModal);
+  quizModalEl.addEventListener("click", (e) => {
+    if (e.target === quizModalEl) closeQuizModal();
+  });
+
+  boardingPassBtn.addEventListener("click", () => {
+    closeManageMenu();
+    openBoardingPassModal();
+  });
+  closeBoardingModalBtn.addEventListener("click", closeBoardingPassModal);
+  boardingPassModalEl.addEventListener("click", (e) => {
+    if (e.target === boardingPassModalEl) closeBoardingPassModal();
+  });
+  bpRatioSquareBtn.addEventListener("click", () => {
+    bpRatio = "1:1";
+    bpRatioSquareBtn.classList.add("active");
+    bpRatioStoryBtn.classList.remove("active");
+    renderBoardingPassPreview();
+  });
+  bpRatioStoryBtn.addEventListener("click", () => {
+    bpRatio = "9:16";
+    bpRatioStoryBtn.classList.add("active");
+    bpRatioSquareBtn.classList.remove("active");
+    renderBoardingPassPreview();
+  });
+  bpNicknameInputEl.addEventListener("input", renderBoardingPassPreview);
+  bpShowBudgetEl.addEventListener("change", renderBoardingPassPreview);
+  downloadBoardingPassBtn.addEventListener("click", () => {
+    const ratioTag = bpRatio === "9:16" ? "story" : "square";
+    const link = document.createElement("a");
+    link.download = "wh-boarding-pass-" + state.country + "-" + ratioTag + ".png";
+    link.href = boardingPassCanvasEl.toDataURL("image/png");
+    link.click();
+    showToast("보딩패스 PNG 이미지를 저장했습니다!");
+    if (typeof window.WH_TRACK === "function") {
+      window.WH_TRACK("boarding_pass_download", { country: state.country, ratio: bpRatio });
+    }
+  });
+
+  exportIcsBtn.addEventListener("click", () => {
+    closeManageMenu();
+    handleExportIcs();
+  });
+  quickIcsBtn.addEventListener("click", handleExportIcs);
+
+  copyCommunityBtn.addEventListener("click", () => {
+    closeManageMenu();
+    const text = window.WH_EXPORT.buildCommunityText({
+      country: getCountryObj(state.country),
+      regionId: state.region,
+      regionLabel: getRegionLabel(),
+      departureDate: state.departureDate,
+      ddayText: ddayBadgeEl.textContent,
+      phases: DATA.phases,
+      items: getActiveItems(),
+      checked: state.checked,
+      budgetItems: getAllBudgetItems(),
+      budgetPaid: state.budget.paid,
+      cleanTitleFn: cleanDisplayTitle,
+      formatManwonFn: formatManwon,
+    });
+    copyText(text, "카페·블로그·카톡용 서식을 복사했습니다!");
+    if (typeof window.WH_TRACK === "function") {
+      window.WH_TRACK("copy_community", { country: state.country });
+    }
+  });
+
   closeCompareModalBtn.addEventListener("click", closeCompareModal);
   compareModalEl.addEventListener("click", (e) => {
     if (e.target === compareModalEl) closeCompareModal();
@@ -1817,6 +2276,8 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (!compareModalEl.hidden) closeCompareModal();
+      if (!quizModalEl.hidden) closeQuizModal();
+      if (!boardingPassModalEl.hidden) closeBoardingPassModal();
       if (!manageMenuEl.hidden) closeManageMenu();
     }
   });
@@ -1827,7 +2288,10 @@
   });
   copyMdBtn.addEventListener("click", () => {
     closeManageMenu();
-    copyText(generateMarkdown(), "마크다운 체크리스트를 복사했습니다!");
+    copyText(generateMarkdown(), "노션·마크다운 체크리스트를 복사했습니다!");
+    if (typeof window.WH_TRACK === "function") {
+      window.WH_TRACK("copy_markdown", { country: state.country });
+    }
   });
   exportJsonBtn.addEventListener("click", () => {
     closeManageMenu();
@@ -2016,7 +2480,10 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  // Init (support ?country=au&region=au-sydney&tab=explore deep links)
+  // Init (attribution + deep links + PWA service worker)
+  if (window.WH_EXPORT) window.WH_EXPORT.captureAttribution();
+
+  let autoOpenQuiz = false;
   try {
     const params = new URLSearchParams(window.location.search);
     const qCountry = params.get("country");
@@ -2029,7 +2496,13 @@
     if (qTab && VALID_TABS.includes(qTab)) {
       state.activeTab = qTab;
     }
-    if (qCountry || qTab) saveState();
+    const qPhase = params.get("phase");
+    if (qPhase && isValidPhase(qPhase)) {
+      state.selectedPhase = qPhase;
+      state.collapsedPhases[qPhase] = false;
+    }
+    autoOpenQuiz = params.get("quiz") === "1";
+    if (qCountry || qTab || qPhase) saveState();
   } catch {
     // ignore URL parse errors
   }
@@ -2037,4 +2510,13 @@
   populateCustomPhaseSelect();
   populateCustomExpenseGroupSelect();
   renderAll();
+  if (autoOpenQuiz) openQuizModal();
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(() => {
+        // ignore SW registration failure on unsupported/file origins
+      });
+    });
+  }
 })();

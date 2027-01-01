@@ -428,6 +428,37 @@ a:hover {
   gap: 6px;
 }
 
+.dday-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.quick-ics-btn {
+  flex-shrink: 0;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0 2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.quick-ics-btn:hover {
+  text-decoration: underline;
+}
+
+.explore-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .date-input.compact {
   flex: 1;
   min-width: 0;
@@ -1778,6 +1809,269 @@ a:hover {
 .budget-custom-form input[type="text"] { flex: 1; min-width: 180px; }
 .budget-disclaimer { margin: 0; font-size: 0.74rem; color: var(--text-muted); }
 
+/* Partner Service Comparison Guide */
+.partner-guide-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  padding: 10px 12px;
+}
+
+.partner-guide-summary {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.partner-guide-summary::-webkit-details-marker { display: none; }
+.partner-guide-hint { font-size: 0.76rem; font-weight: 600; color: var(--primary); }
+
+.partner-guide-body {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.partner-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.partner-cat-title {
+  font-size: 0.78rem;
+  font-weight: 750;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.partner-cat-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+}
+
+.partner-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: border-color 0.15s ease;
+}
+
+.partner-item:hover {
+  border-color: var(--primary-border);
+}
+
+.partner-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.partner-name {
+  font-size: 0.84rem;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.partner-link {
+  font-size: 0.73rem;
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+.partner-summary { font-size: 0.77rem; color: var(--text-secondary); }
+.partner-check { font-size: 0.73rem; color: var(--text-muted); }
+
+.partner-disclosure {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Quiz & Boarding Pass Modals */
+.modal-card.modal-compact { max-width: 620px; }
+.modal-card.modal-bp { max-width: 720px; }
+
+.progress-fill.quiz {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--teal));
+  transition: width 0.25s ease;
+}
+
+.quiz-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding-top: 2px;
+}
+
+.quiz-question {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.quiz-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.quiz-option-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.quiz-option-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.quiz-option-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.quiz-opt-label { font-size: 0.9rem; font-weight: 750; }
+.quiz-opt-desc { font-size: 0.77rem; color: var(--text-muted); }
+
+.quiz-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.quiz-results {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quiz-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.quiz-result-card.top1 {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.quiz-result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.quiz-result-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.quiz-result-meta {
+  font-size: 0.79rem;
+  color: var(--text-secondary);
+}
+
+.quiz-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.bp-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.bp-nick-input {
+  flex: 1;
+  min-width: 150px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.83rem;
+}
+
+.bp-canvas-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  overflow: auto;
+  max-height: 62vh;
+}
+
+.bp-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 56vh;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+}
+
+.map-offline-note {
+  height: 100%;
+  min-height: 220px;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  text-align: center;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
 /* Empty, Notice, Footer */
 .empty-state { text-align: center; padding: 36px 18px; color: var(--text-muted); }
 .empty-state p { margin: 0 0 12px; }
@@ -1942,6 +2236,8 @@ a:hover {
 
 @media (max-width: 640px) {
   .brand-subtitle { display: none; }
+  #compareCountriesBtn { display: none; }
+  .quiz-options { grid-template-columns: 1fr; }
 
   .overview-strip {
     grid-template-columns: 1fr;
