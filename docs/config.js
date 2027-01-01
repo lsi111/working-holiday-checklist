@@ -14,7 +14,7 @@ window.WH_CONFIG = {
   plausibleDomain: "",
 
   // Google Search Console HTML 태그 인증 코드 (content 값만 입력)
-  googleSiteVerification: "",
+  googleSiteVerification: "Cqa3b4EBMdSyxDlHs_JkIqxRHPZIXPShwEiNBQ5OmQI",
 
   // 네이버 서치어드바이저 HTML 태그 인증 코드 (content 값만 입력)
   naverSiteVerification: "",
