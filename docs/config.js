@@ -8,7 +8,7 @@ window.WH_CONFIG = {
   siteUrl: "https://lsi111.github.io/working-holiday-checklist/",
 
   // Google Analytics 4 측정 ID (예: "G-XXXXXXXXXX")
-  ga4MeasurementId: "",
+  ga4MeasurementId: "G-VB171D37X2",
 
   // Plausible Analytics 도메인 (예: "whcheck.kr")
   plausibleDomain: "",
