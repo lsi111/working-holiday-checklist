@@ -17,5 +17,5 @@ window.WH_CONFIG = {
   googleSiteVerification: "Cqa3b4EBMdSyxDlHs_JkIqxRHPZIXPShwEiNBQ5OmQI",
 
   // 네이버 서치어드바이저 HTML 태그 인증 코드 (content 값만 입력)
-  naverSiteVerification: "",
+  naverSiteVerification: "a32ea82006e339101e13d7459cc46e06fad6b483",
 };
