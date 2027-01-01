@@ -89,6 +89,14 @@
 
   const exportIcsBtn = document.getElementById("exportIcsBtn");
   const copyCommunityBtn = document.getElementById("copyCommunityBtn");
+  const qrSyncBtn = document.getElementById("qrSyncBtn");
+  const qrSyncModalEl = document.getElementById("qrSyncModal");
+  const closeQrModalBtn = document.getElementById("closeQrModalBtn");
+  const qrCanvasWrapEl = document.getElementById("qrCanvasWrap");
+  const qrSyncSummaryEl = document.getElementById("qrSyncSummary");
+  const qrCustomNoteEl = document.getElementById("qrCustomNote");
+  const copySyncLinkBtn = document.getElementById("copySyncLinkBtn");
+  let lastSyncUrl = "";
   const partnerGuideTitleEl = document.getElementById("partnerGuideTitle");
   const partnerGuideListEl = document.getElementById("partnerGuideList");
   const partnerDisclosureEl = document.getElementById("partnerDisclosure");
@@ -1449,6 +1457,59 @@
     boardingPassModalEl.hidden = true;
   }
 
+  function openQrSyncModal() {
+    if (!window.WH_EXPORT || !window.WH_EXPORT.encodeSyncPayload) return;
+    const payload = window.WH_EXPORT.encodeSyncPayload(state, DATA);
+    lastSyncUrl = payload.url;
+
+    const c = getCountryObj(state.country);
+    const regionLabel = getRegionLabel();
+    const doneCount = getActiveItems().filter((it) => Boolean(state.checked[it.id])).length;
+    qrSyncSummaryEl.textContent =
+      c.flag +
+      " " +
+      c.name +
+      (regionLabel ? " · " + regionLabel : "") +
+      "  |  완료 " +
+      doneCount +
+      "개" +
+      (state.departureDate ? "  |  출국 " + state.departureDate : "");
+
+    if (!payload.includesCustom) {
+      qrCustomNoteEl.hidden = false;
+      qrCustomNoteEl.textContent =
+        "추가 항목이 많아 QR 안정성을 위해 기본 체크·예산 상태만 포함했습니다. 전체 백업은 JSON 내보내기를 이용하세요.";
+    } else {
+      qrCustomNoteEl.hidden = true;
+    }
+
+    qrCanvasWrapEl.textContent = "";
+    if (typeof window.qrcode === "function") {
+      try {
+        const qr = window.qrcode(0, "M");
+        qr.addData(payload.url);
+        qr.make();
+        const img = document.createElement("img");
+        img.alt = "모바일 이어하기 QR 코드";
+        img.src = qr.createDataURL(6, 2);
+        qrCanvasWrapEl.appendChild(img);
+      } catch {
+        qrCanvasWrapEl.textContent = "QR 생성에 실패했습니다. 아래 링크 복사를 이용하세요.";
+      }
+    } else {
+      qrCanvasWrapEl.textContent = "오프라인 상태입니다. 아래 동기화 링크를 복사해 전달하세요.";
+    }
+
+    qrSyncModalEl.hidden = false;
+    if (typeof window.WH_TRACK === "function") {
+      window.WH_TRACK("qr_sync_open", { country: state.country, len: payload.encoded.length });
+    }
+  }
+
+  function closeQrSyncModal() {
+    qrSyncModalEl.hidden = true;
+  }
+
   function handleExportIcs() {
     if (!state.departureDate) {
       showToast("먼저 상단에서 출국 예정일을 선택해 주세요.");
@@ -2278,6 +2339,7 @@
       if (!compareModalEl.hidden) closeCompareModal();
       if (!quizModalEl.hidden) closeQuizModal();
       if (!boardingPassModalEl.hidden) closeBoardingPassModal();
+      if (!qrSyncModalEl.hidden) closeQrSyncModal();
       if (!manageMenuEl.hidden) closeManageMenu();
     }
   });
@@ -2285,6 +2347,21 @@
   shareLinkBtn.addEventListener("click", () => {
     closeManageMenu();
     shareCurrentLink();
+  });
+  qrSyncBtn.addEventListener("click", () => {
+    closeManageMenu();
+    openQrSyncModal();
+  });
+  closeQrModalBtn.addEventListener("click", closeQrSyncModal);
+  qrSyncModalEl.addEventListener("click", (e) => {
+    if (e.target === qrSyncModalEl) closeQrSyncModal();
+  });
+  copySyncLinkBtn.addEventListener("click", () => {
+    if (!lastSyncUrl) return;
+    copyText(lastSyncUrl, "모바일 동기화 링크를 복사했습니다!");
+    if (typeof window.WH_TRACK === "function") {
+      window.WH_TRACK("qr_sync_copy", { country: state.country });
+    }
   });
   copyMdBtn.addEventListener("click", () => {
     closeManageMenu();
@@ -2480,8 +2557,53 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  // Init (attribution + deep links + PWA service worker)
-  if (window.WH_EXPORT) window.WH_EXPORT.captureAttribution();
+  // Init (ops config + attribution + hash sync + deep links + PWA service worker)
+  if (window.WH_EXPORT) {
+    if (typeof window.WH_EXPORT.initOpsConfig === "function") {
+      window.WH_EXPORT.initOpsConfig();
+    }
+    window.WH_EXPORT.captureAttribution();
+  }
+
+  // Handle #sync=... PC -> Mobile QR state transfer
+  try {
+    if (window.location.hash && window.location.hash.startsWith("#sync=") && window.WH_EXPORT) {
+      const encoded = window.location.hash.slice("#sync=".length);
+      const imported = window.WH_EXPORT.decodeSyncPayload(encoded, DATA);
+      if (imported) {
+        const hasLocal = Object.keys(state.checked || {}).length > 0;
+        const proceed = !hasLocal || window.confirm("QR 동기화 상태로 현재 기기의 체크리스트를 덮어쓸까요?");
+        if (proceed) {
+          state.country = imported.country;
+          state.region = imported.region;
+          state.customCity = imported.customCity;
+          state.departureDate = imported.departureDate;
+          state.selectedPhase = imported.selectedPhase;
+          state.checked = imported.checked;
+          if (imported.customItems.length > 0) state.customItems = imported.customItems;
+          state.budget = {
+            myBudget: imported.budget.myBudget,
+            paid: imported.budget.paid,
+            customAmounts: imported.budget.customAmounts,
+            customExpenses:
+              imported.budget.customExpenses.length > 0
+                ? imported.budget.customExpenses
+                : state.budget.customExpenses,
+          };
+          saveState();
+          setTimeout(() => showToast("모바일 동기화 상태를 불러왔습니다!"), 120);
+          if (typeof window.WH_TRACK === "function") {
+            window.WH_TRACK("qr_sync_import", { country: imported.country });
+          }
+        }
+      }
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }
+  } catch {
+    // ignore malformed sync hash
+  }
 
   let autoOpenQuiz = false;
   try {

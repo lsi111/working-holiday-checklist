@@ -1,9 +1,10 @@
-const CACHE_NAME = "wh-v3";
+const CACHE_NAME = "wh-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./styles.css",
   "./data.js",
+  "./config.js",
   "./partners.js",
   "./quiz.js",
   "./export-tools.js",

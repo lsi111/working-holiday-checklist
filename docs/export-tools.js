@@ -495,13 +495,256 @@
     ctx.closePath();
   }
 
+  function initOpsConfig() {
+    const cfg = window.WH_CONFIG || {};
+    const head = document.head;
+
+    const addMetaOnce = (name, content) => {
+      if (!head || !content) return;
+      if (head.querySelector('meta[name="' + name + '"]')) return;
+      const m = document.createElement("meta");
+      m.setAttribute("name", name);
+      m.setAttribute("content", content);
+      head.appendChild(m);
+    };
+
+    if (cfg.googleSiteVerification) {
+      addMetaOnce("google-site-verification", cfg.googleSiteVerification);
+    }
+    if (cfg.naverSiteVerification) {
+      addMetaOnce("naver-site-verification", cfg.naverSiteVerification);
+    }
+
+    if (cfg.ga4MeasurementId && /^G-[A-Z0-9]+$/i.test(cfg.ga4MeasurementId)) {
+      window.dataLayer = window.dataLayer || [];
+      window.gtag =
+        window.gtag ||
+        function () {
+          window.dataLayer.push(arguments);
+        };
+      window.gtag("js", new Date());
+      window.gtag("config", cfg.ga4MeasurementId, { anonymize_ip: true });
+      const s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(cfg.ga4MeasurementId);
+      head.appendChild(s);
+    }
+
+    if (cfg.plausibleDomain) {
+      const s = document.createElement("script");
+      s.defer = true;
+      s.setAttribute("data-domain", cfg.plausibleDomain);
+      s.src = "https://plausible.io/js/script.js";
+      head.appendChild(s);
+    }
+  }
+
+  // UTF-8 safe Base64URL helpers for compact QR state sync
+  function bytesToBase64Url(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) {
+      bin += String.fromCharCode(bytes[i]);
+    }
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  }
+
+  function base64UrlToBytes(str) {
+    const padded = String(str).replace(/-/g, "+").replace(/_/g, "/");
+    const padLen = (4 - (padded.length % 4)) % 4;
+    const bin = atob(padded + "=".repeat(padLen));
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      out[i] = bin.charCodeAt(i);
+    }
+    return out;
+  }
+
+  function strToBase64Url(text) {
+    if (typeof TextEncoder !== "undefined") {
+      return bytesToBase64Url(new TextEncoder().encode(text));
+    }
+    const utf8 = unescape(encodeURIComponent(text));
+    const bytes = new Uint8Array(utf8.length);
+    for (let i = 0; i < utf8.length; i++) bytes[i] = utf8.charCodeAt(i);
+    return bytesToBase64Url(bytes);
+  }
+
+  function base64UrlToStr(b64) {
+    const bytes = base64UrlToBytes(b64);
+    if (typeof TextDecoder !== "undefined") {
+      return new TextDecoder("utf-8").decode(bytes);
+    }
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return decodeURIComponent(escape(bin));
+  }
+
+  function encodeBitmask(items, flagMap) {
+    const byteLen = Math.ceil(items.length / 8);
+    const bytes = new Uint8Array(byteLen);
+    for (let i = 0; i < items.length; i++) {
+      if (flagMap && flagMap[items[i].id]) {
+        bytes[i >> 3] |= 1 << (i & 7);
+      }
+    }
+    return bytesToBase64Url(bytes);
+  }
+
+  function decodeBitmask(b64, items) {
+    const out = {};
+    if (typeof b64 !== "string" || !b64) return out;
+    const bytes = base64UrlToBytes(b64);
+    for (let i = 0; i < items.length; i++) {
+      const byteIdx = i >> 3;
+      if (byteIdx < bytes.length && (bytes[byteIdx] & (1 << (i & 7))) !== 0) {
+        out[items[i].id] = true;
+      }
+    }
+    return out;
+  }
+
+  function encodeSyncPayload(state, whData) {
+    const core = {
+      v: 1,
+      c: state.country || "common",
+      r: state.region || "all",
+      cc: state.customCity || "",
+      d: state.departureDate || "",
+      p: state.selectedPhase || "d90",
+      cb: encodeBitmask(whData.items || [], state.checked || {}),
+      pb: encodeBitmask(whData.budgetCategories || [], (state.budget && state.budget.paid) || {}),
+      mb: (state.budget && state.budget.myBudget) || "",
+      ba: (state.budget && state.budget.customAmounts) || {},
+    };
+
+    const withCustom = {
+      ...core,
+      ci: (state.customItems || []).slice(0, 15).map((it) => [
+        it.phaseId,
+        it.title,
+        it.required ? 1 : 0,
+        state.checked && state.checked[it.id] ? 1 : 0,
+      ]),
+      ce: ((state.budget && state.budget.customExpenses) || []).slice(0, 10).map((it) => [
+        it.group,
+        it.title,
+        Math.max(0, Math.round(Number(it.amount) || 0)),
+        state.budget && state.budget.paid && state.budget.paid[it.id] ? 1 : 0,
+      ]),
+    };
+
+    const baseSite =
+      (window.WH_CONFIG && window.WH_CONFIG.siteUrl) ||
+      (typeof window !== "undefined" && window.location
+        ? window.location.origin + window.location.pathname
+        : SITE_URL);
+
+    let encoded = strToBase64Url(JSON.stringify(withCustom));
+    let includesCustom = true;
+    if (encoded.length > 850) {
+      encoded = strToBase64Url(JSON.stringify(core));
+      includesCustom = false;
+    }
+
+    return {
+      encoded,
+      url: baseSite.replace(/#.*$/, "") + "#sync=" + encoded,
+      includesCustom,
+    };
+  }
+
+  function decodeSyncPayload(encoded, whData) {
+    try {
+      const json = base64UrlToStr(encoded);
+      const data = JSON.parse(json);
+      if (!data || data.v !== 1) return null;
+
+      const validCountries = new Set((whData.countries || []).map((c) => c.id));
+      const country = validCountries.has(data.c) ? data.c : "common";
+      const countryObj = (whData.countries || []).find((c) => c.id === country) || { regions: [] };
+      const validRegionIds = new Set((countryObj.regions || []).map((r) => r.id));
+      const region =
+        data.r === "all" || data.r === "custom" || validRegionIds.has(data.r) ? data.r : "all";
+      const validPhases = new Set((whData.phases || []).map((p) => p.id));
+      const selectedPhase = data.p === "all" || validPhases.has(data.p) ? data.p : "d90";
+
+      const checked = decodeBitmask(data.cb, whData.items || []);
+      const paid = decodeBitmask(data.pb, whData.budgetCategories || []);
+      const customAmounts = {};
+      if (data.ba && typeof data.ba === "object") {
+        const validCats = new Set((whData.budgetCategories || []).map((c) => c.id));
+        Object.entries(data.ba).forEach(([k, v]) => {
+          if (validCats.has(k)) {
+            customAmounts[k] = Math.max(0, Math.round(Number(v) || 0));
+          }
+        });
+      }
+
+      const customItems = [];
+      if (Array.isArray(data.ci)) {
+        data.ci.forEach((arr, idx) => {
+          if (!Array.isArray(arr) || !validPhases.has(arr[0]) || typeof arr[1] !== "string") return;
+          const id = "custom-sync-" + Date.now() + "-" + idx;
+          customItems.push({
+            id,
+            phaseId: arr[0],
+            title: arr[1].slice(0, 100),
+            tip: "",
+            required: Boolean(arr[2]),
+          });
+          if (arr[3]) checked[id] = true;
+        });
+      }
+
+      const validGroups = new Set((whData.budgetGroups || []).map((g) => g.id));
+      const customExpenses = [];
+      if (Array.isArray(data.ce)) {
+        data.ce.forEach((arr, idx) => {
+          if (!Array.isArray(arr) || !validGroups.has(arr[0]) || typeof arr[1] !== "string") return;
+          const id = "exp-sync-" + Date.now() + "-" + idx;
+          customExpenses.push({
+            id,
+            group: arr[0],
+            title: arr[1].slice(0, 60),
+            amount: Math.max(0, Math.round(Number(arr[2]) || 0)),
+          });
+          if (arr[3]) paid[id] = true;
+        });
+      }
+
+      return {
+        country,
+        region,
+        customCity: typeof data.cc === "string" ? data.cc.slice(0, 40) : "",
+        departureDate: typeof data.d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.d) ? data.d : "",
+        selectedPhase,
+        checked,
+        customItems,
+        budget: {
+          myBudget:
+            data.mb === "" || data.mb == null
+              ? ""
+              : String(Math.max(0, Math.round(Number(data.mb) || 0))),
+          paid,
+          customAmounts,
+          customExpenses,
+        },
+      };
+    } catch {
+      return null;
+    }
+  }
+
   window.WH_EXPORT = {
     SITE_URL,
     IATA_CODES,
+    initOpsConfig,
     captureAttribution,
     buildShareUrl,
     buildCommunityText,
     buildIcsContent,
     drawBoardingPass,
+    encodeSyncPayload,
+    decodeSyncPayload,
   };
 })();

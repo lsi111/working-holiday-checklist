@@ -2072,6 +2072,66 @@ a:hover {
   color: var(--text-muted);
 }
 
+/* QR Mobile Sync Modal */
+.qr-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  padding: 8px 4px;
+}
+
+.qr-canvas-wrap {
+  background: #ffffff;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  min-width: 190px;
+  min-height: 190px;
+  display: grid;
+  place-items: center;
+  color: #475569;
+  font-size: 0.82rem;
+}
+
+.qr-canvas-wrap svg,
+.qr-canvas-wrap img {
+  display: block;
+  width: 210px;
+  height: 210px;
+}
+
+.qr-summary {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.qr-custom-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--warning-text);
+  background: var(--warning-bg);
+  border: 1px solid var(--warning-border);
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+
+.qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.qr-privacy-note {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
 /* Empty, Notice, Footer */
 .empty-state { text-align: center; padding: 36px 18px; color: var(--text-muted); }
 .empty-state p { margin: 0 0 12px; }

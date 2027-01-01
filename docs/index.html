@@ -115,6 +115,7 @@
             <button type="button" id="copyCommunityBtn" class="menu-item" role="menuitem">💬 카페·블로그·카톡 서식 복사</button>
             <button type="button" id="copyMdBtn" class="menu-item" role="menuitem">📋 노션·마크다운 복사</button>
             <button type="button" id="shareLinkBtn" class="menu-item" role="menuitem">🔗 현재 링크 공유</button>
+            <button type="button" id="qrSyncBtn" class="menu-item" role="menuitem">📱 모바일 이어하기 (QR)</button>
             <div class="menu-divider"></div>
             <button type="button" id="exportJsonBtn" class="menu-item" role="menuitem">💾 JSON 백업 내보내기</button>
             <label class="menu-item" role="menuitem" tabindex="0">
@@ -480,10 +481,33 @@
     </div>
   </div>
 
+  <div id="qrSyncModal" class="modal-backdrop no-print" hidden role="dialog" aria-modal="true" aria-labelledby="qrSyncModalTitle">
+    <div class="modal-card modal-compact">
+      <div class="modal-header">
+        <div>
+          <h2 id="qrSyncModalTitle" class="modal-title">📱 PC → 모바일 이어하기 (QR)</h2>
+          <p class="modal-subtitle">휴대폰 카메라로 스캔하면 현재 체크 상태·출국일·예산이 그대로 열립니다.</p>
+        </div>
+        <button type="button" id="closeQrModalBtn" class="icon-btn" aria-label="닫기">✕</button>
+      </div>
+      <div class="qr-box">
+        <div id="qrCanvasWrap" class="qr-canvas-wrap"></div>
+        <div id="qrSyncSummary" class="qr-summary"></div>
+        <p id="qrCustomNote" class="qr-custom-note" hidden></p>
+        <div class="qr-actions">
+          <button type="button" id="copySyncLinkBtn" class="btn btn-primary btn-sm">🔗 동기화 링크 복사</button>
+        </div>
+        <p class="qr-privacy-note">서버에 저장되지 않으며 모든 진행 상태가 URL 해시(<code>#sync=</code>)에만 압축되어 전달됩니다.</p>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="./data.js"></script>
+  <script src="./config.js"></script>
   <script src="./partners.js"></script>
   <script src="./quiz.js"></script>
   <script src="./export-tools.js"></script>

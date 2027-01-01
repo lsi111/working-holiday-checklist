@@ -17,7 +17,7 @@
 ### 1. 인터랙티브 웹 체크리스트 (추천)
 별도 설치 없이 브라우저에서 바로 국가를 선택하고 체크 상태를 자동 저장(`localStorage`)할 수 있습니다.
 - **[웹 체크리스트 열기 → `https://lsi111.github.io/working-holiday-checklist/`](https://lsi111.github.io/working-holiday-checklist/)**
-- 주요 기능: 국가 및 **거주 예정 지역(도시) 선택**(직접 입력 포함), **✨ 1분 도시 추천 퀴즈(36개 도시 매칭)**, **9개국 한눈에 비교 모달**, **국가별 인터랙티브 지도(도시 핀 클릭 선택)**, **예산 · 필요경비 계산기 & 국가별 준비 서비스 비교 가이드**, **✈️ 보딩패스 이미지 저장(1:1·9:16 PNG)**, **📅 출국 타임라인 캘린더(.ics) 내보내기**, **카페·블로그·카톡 서식 복사 / 노션·마크다운 복사 / URL 링크 공유**, **PWA 오프라인 지원**, D-Day 연동 `지금 바로 할 일 Top 3`, 좌측 1클릭 단일 단계 보기, 다크 모드 및 인쇄 지원.
+- 주요 기능: 국가 및 **거주 예정 지역(도시) 선택**(직접 입력 포함), **✨ 1분 도시 추천 퀴즈(36개 도시 매칭)**, **9개국 한눈에 비교 모달**, **국가별 인터랙티브 지도(도시 핀 클릭 선택)**, **예산 · 필요경비 계산기 & 국가별 준비 서비스 비교 가이드**, **✈️ 보딩패스 이미지 저장(1:1·9:16 PNG)**, **📅 출국 타임라인 캘린더(.ics) 내보내기**, **📱 PC→모바일 QR 상태 동기화**, **9개국 정적 SEO 랜딩 페이지(`/au/`~`/es/`)**, **카페·블로그·카톡 서식 복사 / 노션·마크다운 복사 / URL 링크 공유**, **PWA 오프라인 지원**, D-Day 연동 `지금 바로 할 일 Top 3`, 좌측 1클릭 단일 단계 보기, 다크 모드 및 인쇄 지원.
 
 ### 2. GitHub Issue로 관리하기
 이 레포지토리를 Fork한 뒤 **Issues → New Issue → "내 워킹홀리데이 체크리스트"** 템플릿을 사용하면, GitHub 이슈 안에서 진행률을 추적할 수 있습니다.
@@ -82,20 +82,35 @@ working-holiday-checklist/
 │   ├── ireland.md
 │   ├── france.md
 │   └── spain.md
+├── scripts/
+│   └── build-seo.js         # 9개국 정적 SEO 랜딩 & sitemap.xml 생성기
 └── docs/                    # GitHub Pages 정적 웹 앱 (빌드 불필요, PWA 오프라인 지원)
     ├── index.html
     ├── styles.css
     ├── data.js
+    ├── config.js            # GA4 · Plausible · 구글/네이버 서치콘솔 통합 설정
     ├── partners.js          # 국가별 준비 서비스 비교 Config (제휴 URL 1줄 교체 구조)
     ├── quiz.js              # 1분 국가·도시 추천 퀴즈 매칭 로직
-    ├── export-tools.js      # 보딩패스 Canvas · .ics 캘린더 · 커뮤니티 복사 · UTM 트래킹
+    ├── export-tools.js      # 보딩패스 · .ics 캘린더 · QR 동기화 · 커뮤니티 복사 · UTM
     ├── app.js
     ├── manifest.webmanifest
     ├── sw.js
     ├── robots.txt
     ├── sitemap.xml
+    ├── au/ ca/ jp/ nz/ uk/ de/ ie/ fr/ es/   # 9개국 SEO 랜딩 페이지
     └── assets/              # OG 썸네일 & PWA 아이콘 (192/512)
 ```
+
+---
+
+## 운영 · 수익화 설정 (3분 가이드)
+
+1. **분석 & 검색엔진 인증 (`docs/config.js`)**: `ga4MeasurementId`, `plausibleDomain`, `googleSiteVerification`, `naverSiteVerification`에 발급받은 값만 한 줄씩 입력하면 자동 반영됩니다.
+2. **제휴 링크 연결 (`docs/partners.js`)**: 보험·eSIM·해외송금·숙소 제휴 계약 후 해당 항목의 `affiliateUrl` 필드만 채우면 `rel="sponsored"`와 제휴 고지가 자동으로 전환됩니다.
+3. **국가별 SEO 페이지 재생성**: `docs/data.js` 또는 `docs/config.js` 수정 후 아래 명령어를 실행하면 9개국 랜딩 페이지와 `sitemap.xml`이 갱신됩니다.
+   ```bash
+   node scripts/build-seo.js
+   ```
 
 ---
 
