@@ -1,4 +1,4 @@
-const CACHE_NAME = "wh-v6";
+const CACHE_NAME = "wh-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,6 +8,7 @@ const APP_SHELL = [
   "./partners.js",
   "./quiz.js",
   "./export-tools.js",
+  "./country-maps.js",
   "./app.js",
   "./manifest.webmanifest",
   "./assets/icon-192.png",
@@ -35,11 +36,6 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
-  // Never cache map tiles to prevent storage bloat
-  if (url.hostname.includes("basemaps.cartocdn.com")) {
-    return;
-  }
-
   // Same-origin: Stale-While-Revalidate
   if (url.origin === self.location.origin) {
     event.respondWith(
@@ -57,7 +53,7 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Cross-origin static CDN (Pretendard, Leaflet): Cache-first fallback
+  // Cross-origin static CDN (Pretendard, qrcode): Cache-first fallback
   if (url.hostname.includes("cdn.jsdelivr.net")) {
     event.respondWith(
       caches.match(req).then((cached) => {

@@ -1460,11 +1460,12 @@ a:hover {
 .region-map-title { font-size: 0.8rem; font-weight: 650; color: var(--text-secondary); }
 
 .region-map {
+  position: relative;
   width: 100%;
   height: 400px;
   flex: 1;
   background: var(--surface-hover);
-  z-index: 1;
+  overflow: hidden;
 }
 
 .region-info {
@@ -1541,79 +1542,236 @@ a:hover {
   font-weight: 600;
 }
 
-/* Leaflet Pin Styles */
-.wh-pin-icon { background: transparent; border: 0; }
+/* Illustrated SVG Country Map Styles */
+.illust-map-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
 
-.wh-pin-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  transform: translate(-50%, -50%);
+.illust-map-stage {
+  transform-origin: 0 0;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.illust-graticule line {
+  stroke: rgba(59, 130, 246, 0.14);
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+}
+
+[data-theme="dark"] .illust-graticule line {
+  stroke: rgba(148, 163, 184, 0.14);
+}
+
+.illust-ocean-wave {
+  fill: none;
+  stroke: rgba(37, 99, 235, 0.22);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+[data-theme="dark"] .illust-ocean-wave {
+  stroke: rgba(125, 211, 252, 0.2);
+}
+
+.illust-sea-label {
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-style: italic;
+  fill: rgba(30, 64, 175, 0.42);
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+[data-theme="dark"] .illust-sea-label {
+  fill: rgba(147, 197, 253, 0.36);
+}
+
+.illust-pin {
   cursor: pointer;
-  white-space: nowrap;
+  outline: none;
 }
 
-.wh-pin-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--primary);
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.35);
-  transition: transform 0.15s ease;
-  flex-shrink: 0;
+.illust-pin-dot {
+  fill: var(--primary);
+  stroke: #ffffff;
+  stroke-width: 2.4;
+  transition: transform 0.16s ease, fill 0.16s ease;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
-.wh-pin-label {
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.94);
-  color: #0f172a;
-  font-size: 0.72rem;
+.illust-pin:hover .illust-pin-dot,
+.illust-pin:focus-visible .illust-pin-dot {
+  transform: scale(1.24);
+}
+
+.illust-pin:focus-visible .illust-pin-pill {
+  stroke: var(--primary);
+  stroke-width: 2.2;
+}
+
+.illust-pin-pill {
+  fill: rgba(255, 255, 255, 0.96);
+  stroke: rgba(15, 23, 42, 0.18);
+  stroke-width: 1;
+  transition: fill 0.16s ease, stroke 0.16s ease;
+}
+
+.illust-pin-text {
+  font-family: inherit;
+  font-size: 11px;
   font-weight: 700;
-  border: 1px solid rgba(15, 23, 42, 0.14);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-  line-height: 1.35;
+  fill: #0f172a;
+  pointer-events: none;
 }
 
-.wh-pin-wrap:hover .wh-pin-dot { transform: scale(1.2); }
-
-.wh-pin-wrap.active .wh-pin-dot {
-  width: 18px;
-  height: 18px;
-  background: var(--teal);
-  box-shadow: 0 0 0 5px rgba(13, 148, 136, 0.28), 0 3px 10px rgba(15, 23, 42, 0.35);
+.illust-pin:hover .illust-pin-pill {
+  stroke: var(--primary);
 }
 
-.wh-pin-wrap.active .wh-pin-label {
-  background: var(--teal);
-  color: #ffffff;
-  border-color: #ffffff;
+.illust-pin.active .illust-pin-dot {
+  fill: var(--teal);
+  stroke-width: 2.8;
 }
 
-[data-theme="dark"] .wh-pin-label {
-  background: rgba(19, 28, 49, 0.92);
-  color: #f1f5f9;
-  border-color: rgba(148, 163, 184, 0.35);
+.illust-pin.active .illust-pin-pill {
+  fill: var(--teal);
+  stroke: #ffffff;
+  stroke-width: 1.4;
 }
 
-[data-theme="dark"] .wh-pin-wrap.active .wh-pin-label {
-  background: var(--teal);
-  color: #042f2e;
-  border-color: #ffffff;
+.illust-pin.active .illust-pin-text {
+  fill: #ffffff;
 }
 
-.leaflet-popup-content-wrapper {
-  background: var(--surface);
-  color: var(--text);
+.illust-pin-pulse {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 2;
+  opacity: 0.7;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: whPinPulse 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+@keyframes whPinPulse {
+  0% { transform: scale(1); opacity: 0.75; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+[data-theme="dark"] .illust-pin-pill {
+  fill: rgba(19, 28, 49, 0.94);
+  stroke: rgba(148, 163, 184, 0.38);
+}
+
+[data-theme="dark"] .illust-pin-text {
+  fill: #f1f5f9;
+}
+
+[data-theme="dark"] .illust-pin.active .illust-pin-pill {
+  fill: var(--teal);
+  stroke: #ffffff;
+}
+
+[data-theme="dark"] .illust-pin.active .illust-pin-text {
+  fill: #042f2e;
+}
+
+.illust-stamp-bg {
+  fill: rgba(255, 255, 255, 0.88);
+  stroke: rgba(15, 23, 42, 0.14);
+  stroke-width: 1;
+}
+
+.illust-stamp-title {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  fill: #0f172a;
+}
+
+.illust-stamp-sub {
+  font-family: inherit;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  fill: #526075;
+}
+
+[data-theme="dark"] .illust-stamp-bg {
+  fill: rgba(15, 23, 42, 0.82);
+  stroke: rgba(148, 163, 184, 0.28);
+}
+
+[data-theme="dark"] .illust-stamp-title {
+  fill: #f1f5f9;
+}
+
+[data-theme="dark"] .illust-stamp-sub {
+  fill: #a3b3c9;
+}
+
+.illust-compass-ring {
+  fill: rgba(255, 255, 255, 0.85);
+  stroke: rgba(15, 23, 42, 0.16);
+  stroke-width: 1;
+}
+
+.illust-compass-north {
+  fill: #dc2626;
+}
+
+.illust-compass-south {
+  fill: #64748b;
+}
+
+.illust-compass-label {
+  font-family: inherit;
+  font-size: 7.5px;
+  font-weight: 800;
+  fill: #0f172a;
+}
+
+[data-theme="dark"] .illust-compass-ring {
+  fill: rgba(15, 23, 42, 0.82);
+  stroke: rgba(148, 163, 184, 0.3);
+}
+
+[data-theme="dark"] .illust-compass-label {
+  fill: #f1f5f9;
+}
+
+.illust-map-card {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  max-width: min(260px, calc(100% - 76px));
+  padding: 9px 12px;
   border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-strong);
   box-shadow: var(--shadow-md);
-  border: 1px solid var(--border);
+  pointer-events: none;
 }
 
-.leaflet-popup-tip { background: var(--surface); }
-.wh-popup-title { font-size: 0.9rem; font-weight: 750; margin-bottom: 3px; }
-.wh-popup-meta { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.45; }
+.illust-map-card-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.illust-map-card-meta {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
 
 /* TAB 3: Budget & Necessary Expenses */
 .budget-panel-header {
@@ -2561,7 +2719,7 @@ a:hover {
   }
 
   .region-map {
-    height: 270px;
+    height: 290px;
   }
 }
 
@@ -2569,6 +2727,10 @@ a:hover {
   .brand-subtitle { display: none; }
   #compareCountriesBtn { display: none; }
   .quiz-options { grid-template-columns: 1fr; }
+
+  .region-map {
+    height: 260px;
+  }
 
   .main-content {
     padding-bottom: 84px;

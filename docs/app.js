@@ -35,19 +35,9 @@
   let toastTimer = null;
   let prevProgressPercent = null;
   let deferredInstallPrompt = null;
-  let mapInstance = null;
-  let tileLayer = null;
-  let markerLayer = null;
-  let markersByRegionId = {};
-  let lastMapCountry = null;
   let quizStep = 0;
   let quizAnswers = {};
   let bpRatio = "1:1";
-
-  const TILE_LIGHT = "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png";
-  const TILE_DARK = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
-  const TILE_ATTR =
-    '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener noreferrer">CARTO</a>';
 
   // Elements
   const quickCountrySelectEl = document.getElementById("quickCountrySelect");
@@ -300,7 +290,7 @@
 
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
-    updateMapTiles();
+    if (state.activeTab === "explore") renderRegionMap();
   }
 
   function applyFontSize() {
@@ -747,65 +737,12 @@
     countryInfoEl.appendChild(summary);
   }
 
-  function ensureMap() {
-    if (!regionMapEl) return null;
-    if (typeof window.L === "undefined" || !navigator.onLine) {
-      if (!mapInstance) {
-        regionMapEl.textContent = "";
-        const note = document.createElement("div");
-        note.className = "map-offline-note";
-        note.textContent =
-          "오프라인 상태에서는 지도가 표시되지 않지만, 도시 정보·체크리스트·예산은 정상 사용 가능합니다.";
-        regionMapEl.appendChild(note);
-        return null;
-      }
-      if (typeof window.L === "undefined") return null;
-    }
-    if (!mapInstance) {
-      regionMapEl.textContent = "";
-      mapInstance = window.L.map(regionMapEl, {
-        scrollWheelZoom: false,
-        zoomControl: true,
-      });
-      markerLayer = window.L.layerGroup().addTo(mapInstance);
-      updateMapTiles();
-    }
-    return mapInstance;
-  }
-
-  function updateMapTiles() {
-    if (!mapInstance || typeof window.L === "undefined") return;
-    const url = state.theme === "dark" ? TILE_DARK : TILE_LIGHT;
-    if (tileLayer) mapInstance.removeLayer(tileLayer);
-    tileLayer = window.L.tileLayer(url, {
-      attribution: TILE_ATTR,
-      maxZoom: 18,
-      subdomains: "abcd",
-    }).addTo(mapInstance);
-  }
-
-  function fitCountryBounds(c, regions) {
-    if (!mapInstance) return;
-    const coords = regions
-      .filter((r) => Array.isArray(r.coords) && r.coords.length === 2)
-      .map((r) => r.coords);
-    if (coords.length > 1) {
-      mapInstance.fitBounds(window.L.latLngBounds(coords), { padding: [46, 46], maxZoom: 6 });
-    } else if (coords.length === 1) {
-      mapInstance.setView(coords[0], c.mapView ? c.mapView.zoom : 6);
-    } else if (c.mapView) {
-      mapInstance.setView(c.mapView.center, c.mapView.zoom);
-    }
-  }
-
   function renderRegionMap() {
     if (state.activeTab !== "explore") return;
     const c = getCountryObj(state.country);
     const regions = Array.isArray(c.regions) ? c.regions : [];
-    if (!regionMapWrapEl || state.country === "common" || regions.length === 0) return;
+    if (!regionMapWrapEl || !regionMapEl || state.country === "common" || regions.length === 0) return;
 
-    const map = ensureMap();
-    if (!map) return;
     regionMapWrapEl.hidden = false;
 
     const selectedObj = getRegionObj(state.country, state.region);
@@ -817,70 +754,16 @@
       regionMapTitleEl.textContent = c.name + " 주요 도시 — 핀을 클릭해 선택";
     }
 
-    markerLayer.clearLayers();
-    markersByRegionId = {};
-
-    regions.forEach((r) => {
-      if (!Array.isArray(r.coords) || r.coords.length !== 2) return;
-      const isActive = state.region === r.id;
-      const icon = window.L.divIcon({
-        className: "wh-pin-icon",
-        html:
-          '<div class="wh-pin-wrap' +
-          (isActive ? " active" : "") +
-          '"><span class="wh-pin-dot"></span><span class="wh-pin-label">' +
-          escapeHtml(r.shortName) +
-          "</span></div>",
-        iconSize: [0, 0],
-        iconAnchor: [0, 0],
+    if (window.WH_MAPS && typeof window.WH_MAPS.render === "function") {
+      window.WH_MAPS.render(regionMapEl, {
+        country: c,
+        regions,
+        selectedRegionId: state.region,
+        customCity: state.customCity,
+        theme: state.theme,
+        onSelectRegion: (id) => selectRegion(id),
       });
-
-      const marker = window.L.marker(r.coords, {
-        icon,
-        zIndexOffset: isActive ? 1000 : 0,
-      }).addTo(markerLayer);
-
-      const popupEl = document.createElement("div");
-      const titleEl = document.createElement("div");
-      titleEl.className = "wh-popup-title";
-      titleEl.textContent = r.name;
-      const metaEl = document.createElement("div");
-      metaEl.className = "wh-popup-meta";
-      if (r.rentRange) {
-        const rentLine = document.createElement("div");
-        rentLine.textContent = "주거비: " + r.rentRange;
-        metaEl.appendChild(rentLine);
-      }
-      const transitLine = document.createElement("div");
-      transitLine.textContent = "교통: " + r.transit;
-      metaEl.appendChild(transitLine);
-      popupEl.appendChild(titleEl);
-      popupEl.appendChild(metaEl);
-
-      marker.bindPopup(popupEl, { closeButton: false, offset: [0, -8] });
-      marker.on("click", () => {
-        if (state.region !== r.id) selectRegion(r.id);
-        else marker.openPopup();
-      });
-
-      markersByRegionId[r.id] = marker;
-    });
-
-    const countryChanged = lastMapCountry !== state.country;
-    lastMapCountry = state.country;
-
-    requestAnimationFrame(() => {
-      map.invalidateSize();
-      if (selectedObj && Array.isArray(selectedObj.coords)) {
-        const targetZoom = c.mapView ? Math.min(7, Math.max(c.mapView.zoom + 1, 6)) : 6;
-        map.setView(selectedObj.coords, targetZoom, { animate: !countryChanged });
-        if (markersByRegionId[selectedObj.id]) {
-          markersByRegionId[selectedObj.id].openPopup();
-        }
-      } else {
-        fitCountryBounds(c, regions);
-      }
-    });
+    }
   }
 
   function renderRegionSection() {
@@ -2684,11 +2567,8 @@
   });
 
   resetMapViewBtn.addEventListener("click", () => {
-    const c = getCountryObj(state.country);
-    const regions = Array.isArray(c.regions) ? c.regions : [];
-    if (mapInstance && regions.length > 0) {
-      mapInstance.closePopup();
-      fitCountryBounds(c, regions);
+    if (window.WH_MAPS && typeof window.WH_MAPS.resetView === "function") {
+      window.WH_MAPS.resetView(regionMapEl);
     }
   });
 
