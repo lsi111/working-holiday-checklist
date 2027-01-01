@@ -2,6 +2,7 @@
   "use strict";
 
   const STORAGE_KEY = "wh_checklist_v1";
+  const PWA_DISMISS_KEY = "wh_pwa_banner_dismissed";
   const VALID_TABS = ["checklist", "explore", "budget"];
   const DATA = window.WH_DATA;
 
@@ -16,6 +17,8 @@
     customItems: [],
     collapsedPhases: {},
     theme: "light",
+    welcomeDismissed: false,
+    largeFont: false,
     budget: {
       myBudget: "",
       paid: {},
@@ -31,6 +34,7 @@
   let openTips = new Set();
   let toastTimer = null;
   let prevProgressPercent = null;
+  let deferredInstallPrompt = null;
   let mapInstance = null;
   let tileLayer = null;
   let markerLayer = null;
@@ -113,8 +117,21 @@
   const exportJsonBtn = document.getElementById("exportJsonBtn");
   const importJsonInput = document.getElementById("importJsonInput");
   const printBtn = document.getElementById("printBtn");
+  const fontSizeToggleBtn = document.getElementById("fontSizeToggleBtn");
+  const installAppBtn = document.getElementById("installAppBtn");
   const resetBtn = document.getElementById("resetBtn");
   const themeToggleBtn = document.getElementById("themeToggle");
+
+  const welcomeHeroEl = document.getElementById("welcomeHero");
+  const heroQuizBtn = document.getElementById("heroQuizBtn");
+  const dismissWelcomeBtn = document.getElementById("dismissWelcomeBtn");
+  const heroCountryGridEl = document.getElementById("heroCountryGrid");
+  const pwaBannerEl = document.getElementById("pwaBanner");
+  const pwaInstallNowBtn = document.getElementById("pwaInstallNowBtn");
+  const pwaDismissBtn = document.getElementById("pwaDismissBtn");
+  const mobileNavTabButtons = document.querySelectorAll(".mobile-nav-btn[data-mobile-tab]");
+  const mobileQuizBtn = document.getElementById("mobileQuizBtn");
+  const mobileShareBtn = document.getElementById("mobileShareBtn");
 
   const phaseNavEl = document.getElementById("phaseNav");
   const expandAllBtn = document.getElementById("expandAllBtn");
@@ -257,6 +274,8 @@
             ? parsed.collapsedPhases
             : {},
         theme: parsed.theme === "dark" ? "dark" : "light",
+        welcomeDismissed: Boolean(parsed.welcomeDismissed),
+        largeFont: Boolean(parsed.largeFont),
         budget: normalizeBudgetState(parsed.budget),
       };
     } catch {
@@ -282,6 +301,79 @@
   function applyTheme() {
     document.documentElement.setAttribute("data-theme", state.theme);
     updateMapTiles();
+  }
+
+  function applyFontSize() {
+    document.documentElement.setAttribute("data-font", state.largeFont ? "large" : "normal");
+    if (fontSizeToggleBtn) {
+      fontSizeToggleBtn.textContent =
+        "🔤 큰 글씨 모드: " + (state.largeFont ? "켜짐" : "꺼짐");
+    }
+  }
+
+  function isPwaBannerDismissed() {
+    try {
+      return localStorage.getItem(PWA_DISMISS_KEY) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function maybeShowPwaBanner() {
+    if (!pwaBannerEl) return;
+    const checkedCount = Object.keys(state.checked || {}).filter((k) => state.checked[k]).length;
+    const shouldShow =
+      Boolean(deferredInstallPrompt) && checkedCount >= 3 && !isPwaBannerDismissed();
+    pwaBannerEl.hidden = !shouldShow;
+  }
+
+  async function triggerPwaInstall() {
+    if (!deferredInstallPrompt) return;
+    const promptEvent = deferredInstallPrompt;
+    deferredInstallPrompt = null;
+    try {
+      promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      const outcome = choice && choice.outcome ? choice.outcome : "unknown";
+      if (typeof window.WH_TRACK === "function") {
+        window.WH_TRACK("pwa_install", { outcome });
+      }
+      if (outcome === "accepted") {
+        if (installAppBtn) installAppBtn.hidden = true;
+        if (pwaBannerEl) pwaBannerEl.hidden = true;
+        showToast("홈 화면에 앱을 추가했습니다!");
+      }
+    } catch {
+      // ignore cancelled/unsupported prompt errors
+    }
+  }
+
+  function renderWelcomeHero() {
+    if (!welcomeHeroEl) return;
+    const hasChecked = Object.keys(state.checked || {}).some((k) => Boolean(state.checked[k]));
+    const shouldShow = state.country === "common" && !state.welcomeDismissed && !hasChecked;
+    welcomeHeroEl.hidden = !shouldShow;
+    if (!shouldShow || !heroCountryGridEl || heroCountryGridEl.childElementCount > 0) return;
+
+    DATA.countries
+      .filter((c) => c.id !== "common")
+      .forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hero-country-btn";
+        btn.textContent = c.flag + " " + c.name;
+        btn.addEventListener("click", () => {
+          state.country = c.id;
+          state.region = "all";
+          state.customCity = "";
+          state.welcomeDismissed = true;
+          state.activeTab = "checklist";
+          saveState();
+          renderAll();
+          showToast(c.flag + " " + c.name + " 맞춤 체크리스트를 열었습니다!");
+        });
+        heroCountryGridEl.appendChild(btn);
+      });
   }
 
   function escapeHtml(str) {
@@ -363,6 +455,13 @@
       const active = btn.dataset.tab === target;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+
+    mobileNavTabButtons.forEach((btn) => {
+      const active = btn.dataset.mobileTab === target;
+      btn.classList.toggle("active", active);
+      if (active) btn.setAttribute("aria-current", "page");
+      else btn.removeAttribute("aria-current");
     });
 
     if (target === "explore") {
@@ -481,6 +580,10 @@
       showToast("축하합니다! 선택한 체크리스트를 100% 완료했습니다!");
     }
     prevProgressPercent = percent;
+    if (welcomeHeroEl && !welcomeHeroEl.hidden && Object.keys(state.checked || {}).some((k) => Boolean(state.checked[k]))) {
+      welcomeHeroEl.hidden = true;
+    }
+    maybeShowPwaBanner();
   }
 
   // Next Up Top 3
@@ -2140,6 +2243,29 @@
     }
     const qs = params.toString();
     const url = window.location.origin + window.location.pathname + (qs ? "?" + qs : "");
+    const c = getCountryObj(state.country);
+    const regionLabel = getRegionLabel();
+    const shareTitle =
+      state.country === "common"
+        ? "워킹홀리데이 체크리스트"
+        : (regionLabel ? c.name + " " + regionLabel : c.name) + " 워킹홀리데이 체크리스트";
+    const shareText = "9개국 36개 도시 맞춤 워홀 체크리스트·지도·예산 플래너를 확인해보세요.";
+
+    if (typeof navigator.share === "function") {
+      navigator
+        .share({ title: shareTitle, text: shareText, url })
+        .then(() => {
+          if (typeof window.WH_TRACK === "function") {
+            window.WH_TRACK("share_native", { country: state.country });
+          }
+        })
+        .catch((err) => {
+          if (err && err.name === "AbortError") return;
+          copyText(url, "현재 국가·도시 선택 링크를 복사했습니다!");
+        });
+      return;
+    }
+
     copyText(url, "현재 국가·도시 선택 링크를 복사했습니다!");
   }
 
@@ -2199,6 +2325,12 @@
               ? parsed.collapsedPhases
               : {},
           theme: parsed.theme === "dark" ? "dark" : state.theme,
+          welcomeDismissed:
+            typeof parsed.welcomeDismissed === "boolean"
+              ? parsed.welcomeDismissed
+              : state.welcomeDismissed,
+          largeFont:
+            typeof parsed.largeFont === "boolean" ? parsed.largeFont : state.largeFont,
           budget: normalizeBudgetState(parsed.budget),
         };
         saveState();
@@ -2218,6 +2350,8 @@
 
   function renderAll() {
     applyTheme();
+    applyFontSize();
+    renderWelcomeHero();
     renderQuickSelectors();
     renderDday();
     renderCountryPills();
@@ -2237,6 +2371,66 @@
 
   mainTabButtons.forEach((btn) => {
     btn.addEventListener("click", () => setActiveTab(btn.dataset.tab));
+  });
+
+  mobileNavTabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setActiveTab(btn.dataset.mobileTab);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  });
+  if (mobileQuizBtn) mobileQuizBtn.addEventListener("click", openQuizModal);
+  if (mobileShareBtn) mobileShareBtn.addEventListener("click", shareCurrentLink);
+  if (heroQuizBtn) heroQuizBtn.addEventListener("click", openQuizModal);
+  if (dismissWelcomeBtn) {
+    dismissWelcomeBtn.addEventListener("click", () => {
+      state.welcomeDismissed = true;
+      saveState();
+      if (welcomeHeroEl) welcomeHeroEl.hidden = true;
+      showToast("공통 체크리스트로 시작합니다.");
+    });
+  }
+  if (fontSizeToggleBtn) {
+    fontSizeToggleBtn.addEventListener("click", () => {
+      state.largeFont = !state.largeFont;
+      saveState();
+      applyFontSize();
+      closeManageMenu();
+      showToast(state.largeFont ? "큰 글씨 모드를 켰습니다." : "기본 글씨 크기로 돌아왔습니다.");
+    });
+  }
+  if (installAppBtn) {
+    installAppBtn.addEventListener("click", () => {
+      closeManageMenu();
+      triggerPwaInstall();
+    });
+  }
+  if (pwaInstallNowBtn) {
+    pwaInstallNowBtn.addEventListener("click", triggerPwaInstall);
+  }
+  if (pwaDismissBtn) {
+    pwaDismissBtn.addEventListener("click", () => {
+      if (pwaBannerEl) pwaBannerEl.hidden = true;
+      try {
+        localStorage.setItem(PWA_DISMISS_KEY, "1");
+      } catch {
+        // ignore storage error
+      }
+    });
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installAppBtn) installAppBtn.hidden = false;
+    maybeShowPwaBanner();
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installAppBtn) installAppBtn.hidden = true;
+    if (pwaBannerEl) pwaBannerEl.hidden = true;
+    if (typeof window.WH_TRACK === "function") {
+      window.WH_TRACK("pwa_install", { outcome: "installed" });
+    }
   });
 
   departureDateEl.addEventListener("change", () => {
@@ -2392,6 +2586,8 @@
       customItems: [],
       collapsedPhases: {},
       theme: state.theme,
+      welcomeDismissed: state.welcomeDismissed,
+      largeFont: state.largeFont,
       country: state.country,
       region: state.region,
       customCity: state.customCity,
