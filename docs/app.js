@@ -39,6 +39,8 @@
   let openTips = new Set();
   const openOptionalPhases = new Set();
   const openDonePhases = new Set();
+  const openPaidBudgetGroups = new Set();
+  let selectedBudgetGroup = "pre";
   let nextUpExpanded = false;
   let toastTimer = null;
   let prevProgressPercent = null;
@@ -199,6 +201,8 @@
   const budgetPaidPercentEl = document.getElementById("budgetPaidPercent");
   const budgetProgressFillEl = document.getElementById("budgetProgressFill");
   const resetBudgetDefaultsBtn = document.getElementById("resetBudgetDefaultsBtn");
+  const toggleCustomExpenseBtn = document.getElementById("toggleCustomExpenseBtn");
+  const budgetGroupTabsEl = document.getElementById("budgetGroupTabs");
   const budgetListEl = document.getElementById("budgetList");
   const customExpenseForm = document.getElementById("customExpenseForm");
   const customExpenseGroupEl = document.getElementById("customExpenseGroup");
@@ -795,13 +799,19 @@
     links.appendChild(officialLink);
     links.appendChild(docLink);
 
-    const summary = document.createElement("div");
-    summary.style.width = "100%";
-    summary.textContent = c.summary;
+    const summaryDetails = document.createElement("details");
+    summaryDetails.className = "inline-disclosure";
+    const summaryToggle = document.createElement("summary");
+    summaryToggle.textContent = "국가 요약 보기 ▾";
+    const summaryBody = document.createElement("p");
+    summaryBody.className = "inline-disclosure-body";
+    summaryBody.textContent = c.summary;
+    summaryDetails.appendChild(summaryToggle);
+    summaryDetails.appendChild(summaryBody);
 
     countryInfoEl.appendChild(meta);
     countryInfoEl.appendChild(links);
-    countryInfoEl.appendChild(summary);
+    countryInfoEl.appendChild(summaryDetails);
   }
 
   function renderRegionMap() {
@@ -942,21 +952,34 @@
       cell.appendChild(document.createTextNode(value));
       grid.appendChild(cell);
     };
-    addDetail("교통카드", r.transit);
     addDetail("참고 주거비", r.rentRange ? r.rentRange + " (" + r.livingCost + ")" : r.livingCost);
-    addDetail("날씨", r.weather);
-    addDetail("주요 일자리", r.jobHint);
+    addDetail("교통카드", r.transit);
     addDetail("추천 동네", r.neighborhoods);
 
     const summary = document.createElement("div");
+    summary.className = "region-summary-line";
     summary.textContent = r.summary;
 
-    const tip = document.createElement("div");
-    tip.className = "region-tip";
-    const tipStrong = document.createElement("strong");
-    tipStrong.textContent = "지역 팁: ";
-    tip.appendChild(tipStrong);
-    tip.appendChild(document.createTextNode(r.tip));
+    const moreDetails = document.createElement("details");
+    moreDetails.className = "inline-disclosure";
+    const moreToggle = document.createElement("summary");
+    moreToggle.textContent = "💡 날씨 · 일자리 · 현지 팁 더보기 ▾";
+    const moreBody = document.createElement("div");
+    moreBody.className = "inline-disclosure-body region-more-list";
+    const addMore = (label, value) => {
+      if (!value) return;
+      const line = document.createElement("div");
+      const strong = document.createElement("strong");
+      strong.textContent = label + ": ";
+      line.appendChild(strong);
+      line.appendChild(document.createTextNode(value));
+      moreBody.appendChild(line);
+    };
+    addMore("날씨", r.weather);
+    addMore("주요 일자리", r.jobHint);
+    addMore("지역 팁", r.tip);
+    moreDetails.appendChild(moreToggle);
+    moreDetails.appendChild(moreBody);
 
     const cta = document.createElement("button");
     cta.type = "button";
@@ -971,7 +994,7 @@
     regionInfoEl.appendChild(heading);
     regionInfoEl.appendChild(grid);
     regionInfoEl.appendChild(summary);
-    regionInfoEl.appendChild(tip);
+    regionInfoEl.appendChild(moreDetails);
     regionInfoEl.appendChild(cta);
     regionInfoEl.appendChild(disclaimer);
     renderRegionMap();
@@ -1072,6 +1095,99 @@
     });
   }
 
+  function createBudgetRow(it, groupItems, hSum) {
+    const isPaid = Boolean(state.budget.paid[it.id]);
+    const row = document.createElement("div");
+    row.className = "budget-row" + (isPaid ? " paid" : "");
+
+    const left = document.createElement("label");
+    left.className = "budget-row-left";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = isPaid;
+    cb.addEventListener("change", () => {
+      if (cb.checked) state.budget.paid[it.id] = true;
+      else delete state.budget.paid[it.id];
+      saveState();
+      renderBudgetSection();
+    });
+
+    const textWrap = document.createElement("div");
+    textWrap.className = "budget-row-text";
+    const titleLine = document.createElement("div");
+    titleLine.className = "budget-row-title-line";
+    if (it.isCustom || it.required) {
+      const badge = document.createElement("span");
+      badge.className = "badge " + (it.isCustom ? "badge-custom" : "badge-required");
+      badge.textContent = it.isCustom ? "추가" : "필수";
+      titleLine.appendChild(badge);
+    }
+    const titleSpan = document.createElement("span");
+    titleSpan.className = "budget-row-title";
+    titleSpan.textContent = it.title;
+    titleLine.appendChild(titleSpan);
+    textWrap.appendChild(titleLine);
+
+    if (it.note) {
+      const noteDiv = document.createElement("div");
+      noteDiv.className = "budget-row-note";
+      noteDiv.textContent = it.note;
+      textWrap.appendChild(noteDiv);
+    }
+
+    left.appendChild(cb);
+    left.appendChild(textWrap);
+
+    const right = document.createElement("div");
+    right.className = "budget-row-right";
+    const amtWrap = document.createElement("div");
+    amtWrap.className = "budget-amount-wrap";
+    const numInput = document.createElement("input");
+    numInput.type = "number";
+    numInput.min = "0";
+    numInput.step = "5";
+    numInput.value = String(it.amount);
+    numInput.setAttribute("aria-label", it.title + " 금액(만원)");
+    numInput.addEventListener("input", () => {
+      const val = Math.max(0, Math.round(Number(numInput.value) || 0));
+      if (it.isCustom) {
+        const target = state.budget.customExpenses.find((x) => x.id === it.id);
+        if (target) target.amount = val;
+      } else {
+        state.budget.customAmounts[it.id] = val;
+      }
+      it.amount = val;
+      saveState();
+      const newGroupSum = groupItems.reduce((sum, item) => sum + item.amount, 0);
+      hSum.textContent = "소계 " + formatManwon(newGroupSum);
+      updateBudgetSummary();
+    });
+    const unit = document.createElement("span");
+    unit.textContent = "만원";
+    amtWrap.appendChild(numInput);
+    amtWrap.appendChild(unit);
+    right.appendChild(amtWrap);
+
+    if (it.isCustom) {
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "mini-btn delete";
+      delBtn.textContent = "삭제";
+      delBtn.addEventListener("click", () => {
+        state.budget.customExpenses = state.budget.customExpenses.filter((x) => x.id !== it.id);
+        delete state.budget.paid[it.id];
+        saveState();
+        renderBudgetSection();
+        showToast("추가 경비 항목을 삭제했습니다.");
+      });
+      right.appendChild(delBtn);
+    }
+
+    row.appendChild(left);
+    row.appendChild(right);
+    return row;
+  }
+
   function renderBudgetSection() {
     const c = getCountryObj(state.country);
     const bInfo = c.budget || {};
@@ -1094,15 +1210,57 @@
     }
 
     const items = getAllBudgetItems();
+    const groups = DATA.budgetGroups || [];
+
+    // Segmented group tabs (pre / settlement / safety / all)
+    if (budgetGroupTabsEl) {
+      budgetGroupTabsEl.textContent = "";
+      const shortLabels = {
+        pre: "출국 전",
+        settlement: "초기 정착",
+        safety: "안전망·선택",
+      };
+      const tabDefs = [
+        ...groups.map((g) => ({
+          id: g.id,
+          label: shortLabels[g.id] || g.title,
+          count: items.filter((it) => it.group === g.id && !state.budget.paid[it.id]).length,
+        })),
+        {
+          id: "all",
+          label: "전체",
+          count: items.filter((it) => !state.budget.paid[it.id]).length,
+        },
+      ];
+      tabDefs.forEach((td) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const active = selectedBudgetGroup === td.id;
+        btn.className = "budget-group-tab" + (active ? " active" : "");
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+        btn.textContent = td.label + " (" + td.count + ")";
+        btn.addEventListener("click", () => {
+          selectedBudgetGroup = td.id;
+          if (td.id !== "all" && customExpenseGroupEl) {
+            customExpenseGroupEl.value = td.id;
+          }
+          renderBudgetSection();
+        });
+        budgetGroupTabsEl.appendChild(btn);
+      });
+    }
+
     budgetListEl.textContent = "";
 
-    (DATA.budgetGroups || []).forEach((g) => {
+    groups.forEach((g) => {
       const groupItems = items.filter((it) => it.group === g.id);
       if (groupItems.length === 0) return;
       const groupTotal = groupItems.reduce((sum, it) => sum + it.amount, 0);
+      const isHiddenGroup = selectedBudgetGroup !== "all" && selectedBudgetGroup !== g.id;
 
       const groupEl = document.createElement("div");
-      groupEl.className = "budget-group";
+      groupEl.className = "budget-group" + (isHiddenGroup ? " budget-group-hidden" : "");
 
       const header = document.createElement("div");
       header.className = "budget-group-header";
@@ -1114,99 +1272,42 @@
       header.appendChild(hSum);
       groupEl.appendChild(header);
 
-      groupItems.forEach((it) => {
-        const isPaid = Boolean(state.budget.paid[it.id]);
-        const row = document.createElement("div");
-        row.className = "budget-row" + (isPaid ? " paid" : "");
+      const unpaidItems = groupItems.filter((it) => !state.budget.paid[it.id]);
+      const paidItems = groupItems.filter((it) => Boolean(state.budget.paid[it.id]));
 
-        const left = document.createElement("label");
-        left.className = "budget-row-left";
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.checked = isPaid;
-        cb.addEventListener("change", () => {
-          if (cb.checked) state.budget.paid[it.id] = true;
-          else delete state.budget.paid[it.id];
-          saveState();
-          row.classList.toggle("paid", cb.checked);
-          updateBudgetSummary();
+      if (unpaidItems.length > 0) {
+        unpaidItems.forEach((it) => groupEl.appendChild(createBudgetRow(it, groupItems, hSum)));
+      } else {
+        const doneNote = document.createElement("div");
+        doneNote.className = "phase-core-done";
+        doneNote.textContent = "✨ 이 분류의 경비를 모두 확보/결제했어요!";
+        groupEl.appendChild(doneNote);
+      }
+
+      if (paidItems.length > 0) {
+        const isOpen = openPaidBudgetGroups.has(g.id);
+        const drawer = document.createElement("div");
+        drawer.className = "phase-subdrawer done-drawer";
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "phase-subdrawer-btn";
+        btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        btn.textContent = isOpen
+          ? "✓ 확보/결제 완료 " + paidItems.length + "개 접기 ▴"
+          : "✓ 확보/결제 완료 " + paidItems.length + "개 보기 ▾";
+        const wrap = document.createElement("div");
+        wrap.className = "budget-rows-wrap";
+        wrap.hidden = !isOpen;
+        paidItems.forEach((it) => wrap.appendChild(createBudgetRow(it, groupItems, hSum)));
+        btn.addEventListener("click", () => {
+          if (openPaidBudgetGroups.has(g.id)) openPaidBudgetGroups.delete(g.id);
+          else openPaidBudgetGroups.add(g.id);
+          renderBudgetSection();
         });
-
-        const textWrap = document.createElement("div");
-        textWrap.className = "budget-row-text";
-        const titleLine = document.createElement("div");
-        titleLine.className = "budget-row-title-line";
-        if (it.isCustom || it.required) {
-          const badge = document.createElement("span");
-          badge.className = "badge " + (it.isCustom ? "badge-custom" : "badge-required");
-          badge.textContent = it.isCustom ? "추가" : "필수";
-          titleLine.appendChild(badge);
-        }
-        const titleSpan = document.createElement("span");
-        titleSpan.className = "budget-row-title";
-        titleSpan.textContent = it.title;
-        titleLine.appendChild(titleSpan);
-        textWrap.appendChild(titleLine);
-
-        if (it.note) {
-          const noteDiv = document.createElement("div");
-          noteDiv.className = "budget-row-note";
-          noteDiv.textContent = it.note;
-          textWrap.appendChild(noteDiv);
-        }
-
-        left.appendChild(cb);
-        left.appendChild(textWrap);
-
-        const right = document.createElement("div");
-        right.className = "budget-row-right";
-        const amtWrap = document.createElement("div");
-        amtWrap.className = "budget-amount-wrap";
-        const numInput = document.createElement("input");
-        numInput.type = "number";
-        numInput.min = "0";
-        numInput.step = "5";
-        numInput.value = String(it.amount);
-        numInput.setAttribute("aria-label", it.title + " 금액(만원)");
-        numInput.addEventListener("input", () => {
-          const val = Math.max(0, Math.round(Number(numInput.value) || 0));
-          if (it.isCustom) {
-            const target = state.budget.customExpenses.find((x) => x.id === it.id);
-            if (target) target.amount = val;
-          } else {
-            state.budget.customAmounts[it.id] = val;
-          }
-          it.amount = val;
-          saveState();
-          const newGroupSum = groupItems.reduce((sum, item) => sum + item.amount, 0);
-          hSum.textContent = "소계 " + formatManwon(newGroupSum);
-          updateBudgetSummary();
-        });
-        const unit = document.createElement("span");
-        unit.textContent = "만원";
-        amtWrap.appendChild(numInput);
-        amtWrap.appendChild(unit);
-        right.appendChild(amtWrap);
-
-        if (it.isCustom) {
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "mini-btn delete";
-          delBtn.textContent = "삭제";
-          delBtn.addEventListener("click", () => {
-            state.budget.customExpenses = state.budget.customExpenses.filter((x) => x.id !== it.id);
-            delete state.budget.paid[it.id];
-            saveState();
-            renderBudgetSection();
-            showToast("추가 경비 항목을 삭제했습니다.");
-          });
-          right.appendChild(delBtn);
-        }
-
-        row.appendChild(left);
-        row.appendChild(right);
-        groupEl.appendChild(row);
-      });
+        drawer.appendChild(btn);
+        drawer.appendChild(wrap);
+        groupEl.appendChild(drawer);
+      }
 
       budgetListEl.appendChild(groupEl);
     });
@@ -2964,20 +3065,37 @@
     showToast("선택한 국가·도시 기준 기본 경비로 재설정했습니다.");
   });
 
+  if (toggleCustomExpenseBtn) {
+    toggleCustomExpenseBtn.addEventListener("click", () => {
+      customExpenseForm.hidden = !customExpenseForm.hidden;
+      if (!customExpenseForm.hidden) {
+        if (selectedBudgetGroup !== "all" && customExpenseGroupEl) {
+          customExpenseGroupEl.value = selectedBudgetGroup;
+        }
+        customExpenseTitleEl.focus();
+      }
+    });
+  }
+
   customExpenseForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const title = customExpenseTitleEl.value.trim();
     if (!title) return;
     const amount = Math.max(0, Math.round(Number(customExpenseAmountEl.value) || 0));
+    const grp = customExpenseGroupEl.value;
     state.budget.customExpenses.push({
       id: "exp-c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
-      group: customExpenseGroupEl.value,
+      group: grp,
       title,
       amount,
     });
+    if (selectedBudgetGroup !== "all" && selectedBudgetGroup !== grp) {
+      selectedBudgetGroup = grp;
+    }
     saveState();
     customExpenseTitleEl.value = "";
     customExpenseAmountEl.value = "";
+    customExpenseForm.hidden = true;
     renderBudgetSection();
     showToast("새 경비 항목을 추가했습니다!");
   });

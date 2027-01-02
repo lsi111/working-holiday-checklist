@@ -1510,6 +1510,49 @@ a:hover {
 .country-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .country-links { display: flex; flex-wrap: wrap; gap: 10px; font-weight: 600; font-size: 0.8rem; }
 
+/* Inline Apple-style progressive disclosure */
+.inline-disclosure {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  overflow: hidden;
+}
+
+.inline-disclosure summary {
+  list-style: none;
+  padding: 7px 11px;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--primary);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.14s ease;
+}
+
+.inline-disclosure summary::-webkit-details-marker { display: none; }
+.inline-disclosure summary:hover { background: var(--surface-hover); }
+
+.inline-disclosure-body {
+  margin: 0;
+  padding: 0 11px 9px;
+  font-size: 0.8rem;
+  line-height: 1.48;
+  color: var(--text-secondary);
+}
+
+.region-summary-line {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.region-more-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
 .region-section {
   margin-top: 16px;
   padding-top: 16px;
@@ -1604,7 +1647,7 @@ a:hover {
 .region-map {
   position: relative;
   width: 100%;
-  height: 400px;
+  height: 350px;
   flex: 1;
   background: var(--surface-hover);
   overflow: hidden;
@@ -2035,6 +2078,41 @@ a:hover {
   transition: width 0.25s ease;
 }
 
+.budget-group-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--seg-track);
+}
+
+.budget-group-tab {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 650;
+  padding: 6px 6px;
+  min-height: 36px;
+  border-radius: 8.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.budget-group-tab.active {
+  background: var(--seg-thumb);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.budget-group-hidden {
+  display: none;
+}
+
 .budget-list { display: flex; flex-direction: column; gap: 10px; }
 
 .budget-group {
@@ -2060,7 +2138,8 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 12px;
+  min-height: 44px;
+  padding: 7px 12px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -2458,32 +2537,41 @@ a:hover {
   color: var(--text-muted);
 }
 
-/* TAB 4: Working Holiday Passport & 4x4 Life Bingo */
+/* TAB 4: Working Holiday Passport & 4x4 Life Bingo — Compact Bento */
 .passport-layout {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+}
+
+.passport-top-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 12px;
+  align-items: stretch;
 }
 
 .passport-hero {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 22px 24px;
+  gap: 16px;
+  padding: 16px 18px;
 }
 
 .passport-mascot-wrap {
-  width: 108px;
-  height: 108px;
+  width: 84px;
+  height: 84px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border-radius: 26px;
+  border-radius: 22px;
   background: var(--surface-subtle);
   border: 1px solid var(--border);
 }
 
 .passport-mascot-svg {
+  width: 74px;
+  height: 74px;
   animation: whMascotFloat 3.4s ease-in-out infinite;
 }
 
@@ -2646,9 +2734,9 @@ a:hover {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 112px;
-  padding: 12px 10px;
+  gap: 5px;
+  min-height: 86px;
+  padding: 9px 8px;
   border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--surface-subtle);
@@ -3280,8 +3368,17 @@ a:hover {
   }
 }
 
+@media (max-width: 860px) {
+  .passport-top-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 440px) {
   .bingo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .budget-group-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -3314,9 +3411,11 @@ a:hover {
   .tab-panel[data-panel="explore"],
   .tab-panel[data-panel="passport"] { display: none !important; }
   .checklist-layout { display: block; }
-  .phase-card.phase-hidden { display: block !important; }
+  .phase-card.phase-hidden,
+  .budget-group.budget-group-hidden { display: block !important; }
   .phase-card.collapsed .phase-list,
-  .phase-subdrawer .phase-list { display: block !important; }
+  .phase-subdrawer .phase-list,
+  .phase-subdrawer .budget-rows-wrap { display: block !important; }
   .phase-subdrawer-btn { display: none !important; }
   .panel, .phase-card { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
 }

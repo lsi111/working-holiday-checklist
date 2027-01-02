@@ -27,28 +27,31 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"워킹홀리데이 체크리스트","item":"https://lsi111.github.io/working-holiday-checklist/"},{"@type":"ListItem","position":2,"name":"영국 워킹홀리데이","item":"https://lsi111.github.io/working-holiday-checklist/uk/"}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"영국 워킹홀리데이 초기 자금은 얼마 정도 필요한가요?","acceptedAnswer":{"@type":"Answer","text":"비자·항공·보험·임시숙소·보증금·초기 2개월 생활비·비상금 기준 약 1,370만원 수준을 참고치로 권장하며, 도시와 환율에 따라 달라집니다."}},{"@type":"Question","name":"영국 워홀 잔고증명 참고 기준은 어떻게 되나요?","acceptedAnswer":{"@type":"Answer","text":"£2,530 (28일 연속 유지 규정 등, 최신 GOV.UK 확인)"}},{"@type":"Question","name":"영국 워홀러가 많이 선택하는 주요 도시는 어디인가요?","acceptedAnswer":{"@type":"Answer","text":"런던, 맨체스터·북부, 에든버러, 브라이튼 등이 대표적이며, 각 도시별 추천 동네와 참고 주거비는 인터랙티브 체크리스트와 지도에서 비교할 수 있습니다."}}]}</script>
   <style>
-    .seo-hero { display: flex; flex-direction: column; gap: 12px; }
+    .seo-hero { display: flex; flex-direction: column; gap: 10px; }
     .seo-breadcrumb { font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 6px; align-items: center; }
-    .seo-hero h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 850; letter-spacing: -0.02em; }
-    .seo-lead { margin: 0; font-size: 0.95rem; color: var(--text-secondary); }
-    .seo-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-    .seo-fact { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 12px 15px; }
-    .seo-fact span { display: block; font-size: 0.74rem; font-weight: 650; color: var(--text-muted); margin-bottom: 2px; }
-    .seo-fact strong { font-size: 0.92rem; color: var(--text); font-variant-numeric: tabular-nums; }
-    .seo-cta-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
-    .seo-city-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
-    .seo-city-card { display: flex; flex-direction: column; gap: 8px; padding: 15px 17px; border-radius: 16px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); text-decoration: none; transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+    .seo-hero h1 { margin: 0; font-size: clamp(1.4rem, 2.8vw, 1.85rem); font-weight: 800; letter-spacing: -0.025em; }
+    .seo-lead { margin: 0; font-size: 0.92rem; color: var(--text-secondary); }
+    .seo-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+    .seo-fact { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 10px 13px; }
+    .seo-fact span { display: block; font-size: 0.72rem; font-weight: 650; color: var(--text-muted); margin-bottom: 2px; }
+    .seo-fact strong { font-size: 0.9rem; color: var(--text); font-variant-numeric: tabular-nums; }
+    .seo-cta-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 2px; }
+    .seo-city-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; margin-top: 10px; }
+    .seo-city-card { display: flex; flex-direction: column; gap: 6px; padding: 13px 15px; border-radius: 15px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); text-decoration: none; transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
     .seo-city-card:hover { border-color: var(--teal-border); box-shadow: var(--shadow-sm); transform: translateY(-2px); text-decoration: none; }
     .seo-city-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .seo-city-desc { margin: 0; font-size: 0.83rem; color: var(--text-secondary); }
-    .seo-city-meta { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; color: var(--text-muted); }
-    .seo-city-cta { margin-top: auto; font-size: 0.8rem; font-weight: 750; color: var(--teal); }
-    .seo-phase-block { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 12px; }
-    .seo-phase-block:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
-    .seo-phase-block h3 { margin: 0 0 8px; font-size: 0.95rem; font-weight: 800; }
-    .seo-phase-block ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .seo-phase-block li { padding: 11px 14px; border-radius: 14px; background: var(--surface-subtle); border: 1px solid var(--border); font-size: 0.87rem; }
-    .seo-phase-block li p { margin: 4px 0 0; font-size: 0.8rem; color: var(--text-muted); }
+    .seo-city-desc { margin: 0; font-size: 0.82rem; color: var(--text-secondary); }
+    .seo-city-meta { display: flex; flex-direction: column; gap: 2px; font-size: 0.76rem; color: var(--text-muted); }
+    .seo-city-cta { margin-top: auto; font-size: 0.79rem; font-weight: 700; color: var(--teal); }
+    .seo-phase-details { border: 1px solid var(--border); border-radius: 14px; background: var(--surface-subtle); overflow: hidden; margin-top: 8px; }
+    .seo-phase-details:first-child { margin-top: 0; }
+    .seo-phase-details summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 14px; font-size: 0.9rem; font-weight: 700; color: var(--text); cursor: pointer; user-select: none; }
+    .seo-phase-details summary::-webkit-details-marker { display: none; }
+    .seo-phase-details summary:hover { background: var(--surface-hover); }
+    .seo-phase-count { font-size: 0.76rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .seo-phase-details ul { margin: 0; padding: 8px 12px 12px; list-style: none; display: flex; flex-direction: column; gap: 7px; border-top: 1px solid var(--border); background: var(--surface); }
+    .seo-phase-details li { padding: 9px 12px; border-radius: 12px; background: var(--surface-subtle); border: 1px solid var(--border); font-size: 0.85rem; }
+    .seo-phase-details li p { margin: 4px 0 0; font-size: 0.79rem; color: var(--text-muted); }
     .seo-other-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   </style>
 </head>
@@ -160,52 +163,52 @@
       <h2 class="panel-title">📋 영국 전용 핵심 체크리스트 미리보기</h2>
       <p class="panel-hint">공통 준비 항목을 포함한 전체 체크리스트와 진행률 저장·캘린더(.ics)·보딩패스 기능은 웹 앱에서 무료로 이용할 수 있습니다.</p>
       <div style="margin-top:12px;">
-        <div class="seo-phase-block">
-          <h3>📋 D-90 ~ D-60 · 비자 &amp; 기본 계획</h3>
+        <details class="seo-phase-details" open>
+          <summary><span>📋 D-90 ~ D-60 · 비자 &amp; 기본 계획</span><span class="seo-phase-count">2개 항목 ▾</span></summary>
           <ul>
             <li><span class="badge badge-required">필수</span> <strong>[object Object]</strong><p>IHS 납부로 영국 NHS를 이용할 수 있습니다. 비자 수수료와 별도로 체류 기간만큼의 IHS 비용이 결제됩니다.</p></li>
             <li><span class="badge badge-required">필수</span> <strong>[object Object]</strong><p>실물 BRP 폐지 후 디지털 eVisa로 운영되므로 출국 전 계정 연동과 Share Code 발급 방법을 반드시 확인하세요.</p></li>
           </ul>
-        </div>
-        <div class="seo-phase-block">
-          <h3>✈️ D-60 ~ D-30 · 항공 · 숙소 · 보험 · 금융</h3>
+        </details>
+        <details class="seo-phase-details">
+          <summary><span>✈️ D-60 ~ D-30 · 항공 · 숙소 · 보험 · 금융</span><span class="seo-phase-count">1개 항목 ▾</span></summary>
           <ul>
             <li><span class="badge badge-required">필수</span> <strong>[object Object]</strong><p>기준 금액 이상을 28일 이상 연속 보유한 증빙 등 GOV.UK의 세부 발급 요건을 정확히 맞춰야 합니다.</p></li>
           </ul>
-        </div>
-        <div class="seo-phase-block">
-          <h3>🧳 짐 싸기 · 기내 &amp; 위탁 수하물</h3>
+        </details>
+        <details class="seo-phase-details">
+          <summary><span>🧳 짐 싸기 · 기내 &amp; 위탁 수하물</span><span class="seo-phase-count">1개 항목 ▾</span></summary>
           <ul>
             <li><span class="badge badge-country">핵심</span> <strong>[object Object]</strong><p>런던 등 대도시 스마트폰 날치기·소매치기 예방과 잦은 비에 대비하세요.</p></li>
           </ul>
-        </div>
-        <div class="seo-phase-block">
-          <h3>🛬 현지 초기 정착 (입국 후 1~2주)</h3>
+        </details>
+        <details class="seo-phase-details">
+          <summary><span>🛬 현지 초기 정착 (입국 후 1~2주)</span><span class="seo-phase-count">3개 항목 ▾</span></summary>
           <ul>
             <li><span class="badge badge-required">필수</span> <strong>[object Object]</strong><p>반드시 GOV.UK 공식 사이트에서 무료로 신청하세요(유료 대행 사기 사이트 주의!).</p></li>
             <li><span class="badge badge-required">필수</span> <strong>[object Object]</strong><p>Right to Rent / Right to Work 증빙으로 eVisa Share Code를 사용합니다.</p></li>
             <li><span class="badge badge-country">핵심</span> <strong>[object Object]</strong><p>NHS 진료를 위해 거주지 근처 GP에 미리 등록해 두면 아플 때 바로 예약할 수 있습니다.</p></li>
           </ul>
-        </div>
-        <div class="seo-phase-block">
-          <h3>🏠 현지 생활 · 주거 · 식생활 · 교통</h3>
+        </details>
+        <details class="seo-phase-details">
+          <summary><span>🏠 현지 생활 · 주거 · 식생활 · 교통</span><span class="seo-phase-count">2개 항목 ▾</span></summary>
           <ul>
             <li><span class="badge badge-required">필수</span> <strong>[object Object]</strong><p>Tesco Clubcard, Sainsbury&#39;s Nectar 없이는 가격이 훨씬 비싼 상품이 많습니다.</p></li>
             <li><span class="badge badge-required">필수</span> <strong>[object Object]</strong><p>셰어하우스/플랫 계약 시 집세에 포함되는지 별도인지 반드시 계약 전에 확인하세요.</p></li>
           </ul>
-        </div>
-        <div class="seo-phase-block">
-          <h3>🌿 현지 생활 · 건강 · 금융 · 직장 · 여가</h3>
+        </details>
+        <details class="seo-phase-details">
+          <summary><span>🌿 현지 생활 · 건강 · 금융 · 직장 · 여가</span><span class="seo-phase-count">1개 항목 ▾</span></summary>
           <ul>
             <li><span class="badge badge-country">핵심</span> <strong>[object Object]</strong><p>겨울 해가 오후 4시 전후로 집니다. 비응급 의료 상담은 111 번호를 활용하세요.</p></li>
           </ul>
-        </div>
-        <div class="seo-phase-block">
-          <h3>🎁 귀국 준비 (귀국 1개월 전~)</h3>
+        </details>
+        <details class="seo-phase-details">
+          <summary><span>🎁 귀국 준비 (귀국 1개월 전~)</span><span class="seo-phase-count">1개 항목 ▾</span></summary>
           <ul>
             <li><span class="badge badge-required">필수</span> <strong>[object Object]</strong><p>Council Tax와 공과금 최종 정산, TDS/DPS/MyDeposits 보증금 반환을 챙기세요.</p></li>
           </ul>
-        </div>
+        </details>
       </div>
     </section>
 

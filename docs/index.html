@@ -419,11 +419,14 @@
               </div>
             </div>
             <button type="button" id="resetBudgetDefaultsBtn" class="btn btn-secondary btn-sm">국가·도시 기본값 적용</button>
+            <button type="button" id="toggleCustomExpenseBtn" class="btn btn-primary btn-sm">+ 경비 추가</button>
           </div>
+
+          <div id="budgetGroupTabs" class="budget-group-tabs no-print" role="tablist" aria-label="경비 분류 선택"></div>
 
           <div id="budgetList" class="budget-list"></div>
 
-          <form id="customExpenseForm" class="budget-custom-form no-print">
+          <form id="customExpenseForm" class="budget-custom-form no-print" hidden>
             <select id="customExpenseGroup" aria-label="경비 분류"></select>
             <input id="customExpenseTitle" type="text" placeholder="추가 경비 항목 (예: 중고차 구매, 어학원 4주)" maxlength="60" required />
             <div class="budget-amount-wrap">
@@ -452,6 +455,7 @@
     <!-- TAB 4: Working Holiday Passport & 4x4 Life Bingo -->
     <section id="tabPassport" class="tab-panel" data-panel="passport" role="tabpanel" hidden>
       <div class="passport-layout">
+        <div class="passport-top-grid">
         <article class="panel passport-hero">
           <div id="passportMascotWrap" class="passport-mascot-wrap" aria-hidden="true"></div>
           <div class="passport-meta">
@@ -488,6 +492,7 @@
             <button type="button" id="completeMissionBtn" class="btn btn-primary btn-sm">완료했어요! 🎉</button>
           </div>
         </article>
+        </div>
 
         <article class="panel bingo-panel">
           <div class="bingo-header">
