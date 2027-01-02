@@ -557,8 +557,8 @@
     if (!def) return;
 
     const uid = `whm-${country.id}`;
-    const oceanTop = isDark ? "#112238" : "#dceeff";
-    const oceanBottom = isDark ? "#162d47" : "#edf6ff";
+    const oceanTop = isDark ? "#0c1624" : "#e7f0fa";
+    const oceanBottom = isDark ? "#111e30" : "#eff5fc";
     const landTop = isDark ? def.palette.landDark : def.palette.landLight;
     const landBottom = isDark ? def.palette.landDark2 : def.palette.landLight2;
     const strokeColor = isDark ? def.palette.strokeDark : def.palette.strokeLight;

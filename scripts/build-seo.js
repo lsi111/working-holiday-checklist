@@ -153,10 +153,10 @@ ${lis}
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(desc)}" />
-  <meta name="theme-color" content="#2563eb" />
+  <meta name="theme-color" content="#0071e3" />
   <link rel="canonical" href="${escapeHtml(canonical)}" />
 ${verifyTags.join("\n")}
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232563eb'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230071e3'/%3E%3Cpath d='M18 33l9 9 19-20' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <meta property="og:type" content="article" />
   <meta property="og:locale" content="ko_KR" />
   <meta property="og:site_name" content="워킹홀리데이 체크리스트" />
@@ -179,13 +179,13 @@ ${verifyTags.join("\n")}
     .seo-hero h1 { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 850; letter-spacing: -0.02em; }
     .seo-lead { margin: 0; font-size: 0.95rem; color: var(--text-secondary); }
     .seo-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
-    .seo-fact { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px; }
-    .seo-fact span { display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 2px; }
-    .seo-fact strong { font-size: 0.92rem; color: var(--text); }
+    .seo-fact { background: var(--surface-subtle); border: 1px solid var(--border); border-radius: 14px; padding: 12px 15px; }
+    .seo-fact span { display: block; font-size: 0.74rem; font-weight: 650; color: var(--text-muted); margin-bottom: 2px; }
+    .seo-fact strong { font-size: 0.92rem; color: var(--text); font-variant-numeric: tabular-nums; }
     .seo-cta-row { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
     .seo-city-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin-top: 12px; }
-    .seo-city-card { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 12px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); text-decoration: none; transition: border-color .15s ease, transform .12s ease; }
-    .seo-city-card:hover { border-color: var(--teal); transform: translateY(-2px); text-decoration: none; }
+    .seo-city-card { display: flex; flex-direction: column; gap: 8px; padding: 15px 17px; border-radius: 16px; background: var(--surface-subtle); border: 1px solid var(--border); color: var(--text); text-decoration: none; transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+    .seo-city-card:hover { border-color: var(--teal-border); box-shadow: var(--shadow-sm); transform: translateY(-2px); text-decoration: none; }
     .seo-city-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .seo-city-desc { margin: 0; font-size: 0.83rem; color: var(--text-secondary); }
     .seo-city-meta { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; color: var(--text-muted); }
@@ -194,7 +194,7 @@ ${verifyTags.join("\n")}
     .seo-phase-block:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
     .seo-phase-block h3 { margin: 0 0 8px; font-size: 0.95rem; font-weight: 800; }
     .seo-phase-block ul { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
-    .seo-phase-block li { padding: 10px 12px; border-radius: 10px; background: var(--surface-subtle); border: 1px solid var(--border); font-size: 0.87rem; }
+    .seo-phase-block li { padding: 11px 14px; border-radius: 14px; background: var(--surface-subtle); border: 1px solid var(--border); font-size: 0.87rem; }
     .seo-phase-block li p { margin: 4px 0 0; font-size: 0.8rem; color: var(--text-muted); }
     .seo-other-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   </style>

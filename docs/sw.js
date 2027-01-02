@@ -1,4 +1,4 @@
-const CACHE_NAME = "wh-v7";
+const CACHE_NAME = "wh-v8";
 const APP_SHELL = [
   "./",
   "./index.html",
