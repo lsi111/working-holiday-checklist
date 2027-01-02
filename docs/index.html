@@ -172,7 +172,8 @@
         </div>
         <div class="welcome-cta-row">
           <button type="button" id="heroQuizBtn" class="btn btn-primary">✨ 아직 못 정했어요 · 1분 도시 추천 받기</button>
-          <button type="button" id="dismissWelcomeBtn" class="btn btn-secondary">공통 체크리스트로 바로 시작</button>
+          <button type="button" id="heroAlreadyHereBtn" class="btn btn-secondary">✈️ 이미 워홀 중이에요 · 여권 &amp; 빙고 열기</button>
+          <button type="button" id="dismissWelcomeBtn" class="btn btn-ghost btn-sm">공통 체크리스트로 바로 시작</button>
         </div>
       </div>
       <div class="welcome-country-block">
@@ -225,6 +226,7 @@
         </div>
         <div class="dday-meta-row">
           <span id="ddaySub" class="tile-micro">날짜를 고르면 단계를 추천합니다</span>
+          <button type="button" id="quickPassportBtn" class="quick-ics-btn no-print" hidden>🛂 여권</button>
           <button type="button" id="quickIcsBtn" class="quick-ics-btn no-print" hidden>📅 캘린더</button>
         </div>
       </div>
@@ -239,7 +241,7 @@
       </button>
     </section>
 
-    <!-- Main 3-Tab Navigation -->
+    <!-- Main 4-Tab Navigation -->
     <nav class="main-tabs no-print" role="tablist" aria-label="메인 화면 전환">
       <button type="button" class="main-tab active" role="tab" aria-selected="true" data-tab="checklist">
         <span>✅ 체크리스트</span>
@@ -252,6 +254,10 @@
       <button type="button" class="main-tab" role="tab" aria-selected="false" data-tab="budget">
         <span>💰 예산 · 필요경비</span>
         <span id="tabBudgetBadge" class="tab-badge subtle">0%</span>
+      </button>
+      <button type="button" class="main-tab" role="tab" aria-selected="false" data-tab="passport">
+        <span>🛂 워홀 여권</span>
+        <span id="tabPassportBadge" class="tab-badge subtle">0/16</span>
       </button>
     </nav>
 
@@ -442,6 +448,63 @@
       </div>
     </section>
 
+    <!-- TAB 4: Working Holiday Passport & 4x4 Life Bingo -->
+    <section id="tabPassport" class="tab-panel" data-panel="passport" role="tabpanel" hidden>
+      <div class="passport-layout">
+        <article class="panel passport-hero">
+          <div id="passportMascotWrap" class="passport-mascot-wrap" aria-hidden="true"></div>
+          <div class="passport-meta">
+            <div class="passport-rank-row">
+              <span id="passportRankBadge" class="passport-rank-pill">Lv.1</span>
+              <span id="passportStayBadge" class="dday-badge past" hidden></span>
+            </div>
+            <h2 id="passportGreeting" class="passport-title">🐣 설레는 예비 워홀러</h2>
+            <p id="passportStayText" class="passport-sub">출국·입국일을 설정하면 현지 D+N 기념일을 축하해 드려요!</p>
+            <div class="passport-xp-wrap">
+              <div class="progress-track thin">
+                <div id="passportXpFill" class="progress-fill passport"></div>
+              </div>
+              <span id="passportXpLabel" class="passport-xp-label">Lv.2까지 3점 남음</span>
+            </div>
+            <div class="passport-actions">
+              <button type="button" id="passportSetDateBtn" class="btn btn-secondary btn-sm">📅 입국일 설정</button>
+              <button type="button" id="passportShareCardBtn" class="btn btn-primary btn-sm">📸 빙고 카드 저장</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel mission-card">
+          <div class="mission-header">
+            <h3 class="panel-title">🎲 오늘의 소소한 워홀 미션</h3>
+            <span id="missionDoneBadge" class="tab-badge subtle">완료 0회</span>
+          </div>
+          <div class="mission-body">
+            <span id="missionTag" class="badge badge-country">미션</span>
+            <p id="missionText" class="mission-text">동네 처음 가보는 로컬 카페에서 오늘의 메뉴 시켜보기</p>
+          </div>
+          <div class="mission-actions">
+            <button type="button" id="rollMissionBtn" class="btn btn-secondary btn-sm">다른 미션 뽑기</button>
+            <button type="button" id="completeMissionBtn" class="btn btn-primary btn-sm">완료했어요! 🎉</button>
+          </div>
+        </article>
+
+        <article class="panel bingo-panel">
+          <div class="bingo-header">
+            <div>
+              <h3 class="panel-title">🛂 4×4 워홀 라이프 빙고</h3>
+              <p class="panel-hint">경험한 칸을 톡 눌러 여권 스탬프를 찍어보세요. 저장·공유용 카드도 만들 수 있어요!</p>
+            </div>
+            <div class="bingo-header-right">
+              <span id="bingoStats" class="bingo-stats-pill">스탬프 0/16 · 0줄 완성</span>
+              <button type="button" id="downloadBingoBtn" class="btn btn-primary btn-sm">📸 이미지 저장</button>
+              <button type="button" id="resetBingoBtn" class="btn btn-ghost btn-sm">빙고 초기화</button>
+            </div>
+          </div>
+          <div id="bingoGrid" class="bingo-grid" role="group" aria-label="4x4 워홀 라이프 빙고"></div>
+        </article>
+      </div>
+    </section>
+
     <div class="notice-banner">
       <strong>안내:</strong> 비자 신청 일정, 쿼터, 수수료, 보험 요건 및 거주 등록 규정은 수시로 변경될 수 있습니다. 실제 신청·출국 전 반드시 각국 공식 대사관·이민성·외교부 워킹홀리데이 인포센터의 최신 공지를 확인하세요.
     </div>
@@ -485,9 +548,9 @@
       <span class="mobile-nav-icon" aria-hidden="true">💰</span>
       <span class="mobile-nav-label">예산</span>
     </button>
-    <button type="button" id="mobileQuizBtn" class="mobile-nav-btn">
-      <span class="mobile-nav-icon" aria-hidden="true">✨</span>
-      <span class="mobile-nav-label">추천</span>
+    <button type="button" class="mobile-nav-btn" data-mobile-tab="passport">
+      <span class="mobile-nav-icon" aria-hidden="true">🛂</span>
+      <span class="mobile-nav-label">여권</span>
     </button>
     <button type="button" id="mobileShareBtn" class="mobile-nav-btn">
       <span class="mobile-nav-icon" aria-hidden="true">📤</span>
@@ -584,6 +647,7 @@
   <script src="./quiz.js"></script>
   <script src="./export-tools.js"></script>
   <script src="./country-maps.js"></script>
+  <script src="./passport.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

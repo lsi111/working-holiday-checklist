@@ -3,7 +3,7 @@
 
   const STORAGE_KEY = "wh_checklist_v1";
   const PWA_DISMISS_KEY = "wh_pwa_banner_dismissed";
-  const VALID_TABS = ["checklist", "explore", "budget"];
+  const VALID_TABS = ["checklist", "explore", "budget", "passport"];
   const DATA = window.WH_DATA;
 
   const DEFAULT_STATE = {
@@ -19,6 +19,11 @@
     theme: "light",
     welcomeDismissed: false,
     largeFont: false,
+    passport: {
+      stamps: {},
+      missionsDone: 0,
+      currentMissionId: "",
+    },
     budget: {
       myBudget: "",
       paid: {},
@@ -50,6 +55,7 @@
   const ddayBadgeEl = document.getElementById("ddayBadge");
   const ddaySubEl = document.getElementById("ddaySub");
   const quickIcsBtn = document.getElementById("quickIcsBtn");
+  const quickPassportBtn = document.getElementById("quickPassportBtn");
   const jumpBudgetBtn = document.getElementById("jumpBudgetBtn");
   const budgetTotalTextEl = document.getElementById("budgetTotalText");
   const budgetPaidTextEl = document.getElementById("budgetPaidText");
@@ -59,9 +65,11 @@
   const tabTodoBadgeEl = document.getElementById("tabTodoBadge");
   const tabDestBadgeEl = document.getElementById("tabDestBadge");
   const tabBudgetBadgeEl = document.getElementById("tabBudgetBadge");
+  const tabPassportBadgeEl = document.getElementById("tabPassportBadge");
   const tabChecklistEl = document.getElementById("tabChecklist");
   const tabExploreEl = document.getElementById("tabExplore");
   const tabBudgetEl = document.getElementById("tabBudget");
+  const tabPassportEl = document.getElementById("tabPassport");
 
   const quizOpenBtn = document.getElementById("quizOpenBtn");
   const exploreQuizBtn = document.getElementById("exploreQuizBtn");
@@ -114,14 +122,33 @@
 
   const welcomeHeroEl = document.getElementById("welcomeHero");
   const heroQuizBtn = document.getElementById("heroQuizBtn");
+  const heroAlreadyHereBtn = document.getElementById("heroAlreadyHereBtn");
   const dismissWelcomeBtn = document.getElementById("dismissWelcomeBtn");
   const heroCountryGridEl = document.getElementById("heroCountryGrid");
   const pwaBannerEl = document.getElementById("pwaBanner");
   const pwaInstallNowBtn = document.getElementById("pwaInstallNowBtn");
   const pwaDismissBtn = document.getElementById("pwaDismissBtn");
   const mobileNavTabButtons = document.querySelectorAll(".mobile-nav-btn[data-mobile-tab]");
-  const mobileQuizBtn = document.getElementById("mobileQuizBtn");
   const mobileShareBtn = document.getElementById("mobileShareBtn");
+
+  const passportMascotWrapEl = document.getElementById("passportMascotWrap");
+  const passportRankBadgeEl = document.getElementById("passportRankBadge");
+  const passportStayBadgeEl = document.getElementById("passportStayBadge");
+  const passportGreetingEl = document.getElementById("passportGreeting");
+  const passportStayTextEl = document.getElementById("passportStayText");
+  const passportXpFillEl = document.getElementById("passportXpFill");
+  const passportXpLabelEl = document.getElementById("passportXpLabel");
+  const passportSetDateBtn = document.getElementById("passportSetDateBtn");
+  const passportShareCardBtn = document.getElementById("passportShareCardBtn");
+  const missionDoneBadgeEl = document.getElementById("missionDoneBadge");
+  const missionTagEl = document.getElementById("missionTag");
+  const missionTextEl = document.getElementById("missionText");
+  const rollMissionBtn = document.getElementById("rollMissionBtn");
+  const completeMissionBtn = document.getElementById("completeMissionBtn");
+  const bingoStatsEl = document.getElementById("bingoStats");
+  const downloadBingoBtn = document.getElementById("downloadBingoBtn");
+  const resetBingoBtn = document.getElementById("resetBingoBtn");
+  const bingoGridEl = document.getElementById("bingoGrid");
 
   const phaseNavEl = document.getElementById("phaseNav");
   const expandAllBtn = document.getElementById("expandAllBtn");
@@ -241,10 +268,28 @@
     };
   }
 
+  function normalizePassportState(raw) {
+    if (!raw || typeof raw !== "object") {
+      return { stamps: {}, missionsDone: 0, currentMissionId: "" };
+    }
+    return {
+      stamps: raw.stamps && typeof raw.stamps === "object" ? raw.stamps : {},
+      missionsDone: Math.max(0, Math.floor(Number(raw.missionsDone) || 0)),
+      currentMissionId:
+        typeof raw.currentMissionId === "string" ? raw.currentMissionId.slice(0, 40) : "",
+    };
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return { ...DEFAULT_STATE, budget: normalizeBudgetState(null) };
+      if (!raw) {
+        return {
+          ...DEFAULT_STATE,
+          passport: normalizePassportState(null),
+          budget: normalizeBudgetState(null),
+        };
+      }
       const parsed = JSON.parse(raw);
       const country = isValidCountry(parsed.country) ? parsed.country : "common";
       const region = isValidRegion(country, parsed.region) ? parsed.region : "all";
@@ -266,10 +311,15 @@
         theme: parsed.theme === "dark" ? "dark" : "light",
         welcomeDismissed: Boolean(parsed.welcomeDismissed),
         largeFont: Boolean(parsed.largeFont),
+        passport: normalizePassportState(parsed.passport),
         budget: normalizeBudgetState(parsed.budget),
       };
     } catch {
-      return { ...DEFAULT_STATE, budget: normalizeBudgetState(null) };
+      return {
+        ...DEFAULT_STATE,
+        passport: normalizePassportState(null),
+        budget: normalizeBudgetState(null),
+      };
     }
   }
 
@@ -440,6 +490,7 @@
     tabChecklistEl.hidden = target !== "checklist";
     tabExploreEl.hidden = target !== "explore";
     tabBudgetEl.hidden = target !== "budget";
+    if (tabPassportEl) tabPassportEl.hidden = target !== "passport";
 
     mainTabButtons.forEach((btn) => {
       const active = btn.dataset.tab === target;
@@ -521,9 +572,11 @@
       ddayBadgeEl.textContent = "미정";
       ddaySubEl.textContent = "날짜를 고르면 단계를 추천합니다";
       quickIcsBtn.hidden = true;
+      if (quickPassportBtn) quickPassportBtn.hidden = true;
       return;
     }
-    quickIcsBtn.hidden = false;
+    quickIcsBtn.hidden = diffDays < 0;
+    if (quickPassportBtn) quickPassportBtn.hidden = diffDays >= 0;
 
     if (diffDays > 0) {
       ddayBadgeEl.textContent = "D-" + diffDays;
@@ -1794,8 +1847,13 @@
           renderNextUp();
           li.classList.toggle("checked", checkbox.checked);
 
+          const wasComplete = isComplete;
           const newDone = phaseAll.filter((it) => Boolean(state.checked[it.id])).length;
           const newDoneAll = newDone === phaseAll.length;
+          if (!wasComplete && newDoneAll && phaseAll.length > 0 && window.WH_PASSPORT) {
+            window.WH_PASSPORT.launchConfetti();
+            showToast(phase.icon + " 이 단계를 모두 완료했어요! 🎉");
+          }
           const newPct = phaseAll.length > 0 ? Math.round((newDone / phaseAll.length) * 100) : 0;
           badge.textContent = newDone + " / " + phaseAll.length;
           badge.classList.toggle("complete", newDoneAll);
@@ -2214,6 +2272,7 @@
               : state.welcomeDismissed,
           largeFont:
             typeof parsed.largeFont === "boolean" ? parsed.largeFont : state.largeFont,
+          passport: normalizePassportState(parsed.passport),
           budget: normalizeBudgetState(parsed.budget),
         };
         saveState();
@@ -2231,6 +2290,141 @@
     manageMenuBtn.setAttribute("aria-expanded", "false");
   }
 
+  // Working Holiday Passport & 4x4 Life Bingo
+  function renderPassportSection(mascotMood) {
+    if (!window.WH_PASSPORT || !bingoGridEl) return;
+    const WP = window.WH_PASSPORT;
+    const tiles = WP.getBingoTiles(state.country);
+    const stamps = state.passport.stamps || {};
+    const evalRes = WP.evaluateBingo(tiles, stamps);
+    const diffDays = getDepartureDiffDays();
+    const levelInfo = WP.getLevelInfo(evalRes.stampedCount, state.passport.missionsDone, diffDays);
+
+    if (tabPassportBadgeEl) {
+      tabPassportBadgeEl.textContent = evalRes.stampedCount + "/16";
+    }
+
+    if (passportMascotWrapEl) {
+      passportMascotWrapEl.textContent = "";
+      passportMascotWrapEl.appendChild(
+        WP.buildMascotSvg(state.country, mascotMood || (evalRes.completedLines > 0 ? "happy" : "normal"))
+      );
+    }
+    if (passportRankBadgeEl) passportRankBadgeEl.textContent = levelInfo.badge;
+    if (passportStayBadgeEl) {
+      passportStayBadgeEl.hidden = !levelInfo.stayBadge;
+      passportStayBadgeEl.textContent = levelInfo.stayBadge;
+    }
+    if (passportGreetingEl) passportGreetingEl.textContent = levelInfo.title;
+    if (passportStayTextEl) passportStayTextEl.textContent = levelInfo.stayText;
+    if (passportXpFillEl) passportXpFillEl.style.width = levelInfo.xpPercent + "%";
+    if (passportXpLabelEl) passportXpLabelEl.textContent = levelInfo.xpLabel;
+    if (missionDoneBadgeEl) {
+      missionDoneBadgeEl.textContent = "완료 " + state.passport.missionsDone + "회";
+    }
+
+    // Current daily mission
+    const pool = WP.getMissions(state.country);
+    let currentMission = pool.find((m) => m.id === state.passport.currentMissionId);
+    if (!currentMission) {
+      currentMission = pool[0];
+      state.passport.currentMissionId = currentMission ? currentMission.id : "";
+    }
+    if (currentMission) {
+      if (missionTagEl) missionTagEl.textContent = currentMission.tag;
+      if (missionTextEl) missionTextEl.textContent = currentMission.text;
+    }
+
+    if (bingoStatsEl) {
+      bingoStatsEl.textContent =
+        "스탬프 " + evalRes.stampedCount + "/16 · " + evalRes.completedLines + "줄 완성";
+    }
+
+    const winSet = new Set(evalRes.winningIndices || []);
+    bingoGridEl.textContent = "";
+    tiles.forEach((tile, idx) => {
+      const isStamped = Boolean(stamps[tile.id]);
+      const isLine = winSet.has(idx);
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bingo-tile" + (isStamped ? " stamped" : "") + (isLine ? " bingo-line" : "");
+      btn.setAttribute("aria-pressed", isStamped ? "true" : "false");
+
+      const iconSpan = document.createElement("span");
+      iconSpan.className = "bingo-icon";
+      iconSpan.setAttribute("aria-hidden", "true");
+      iconSpan.textContent = tile.icon;
+
+      const labelSpan = document.createElement("span");
+      labelSpan.className = "bingo-label";
+      labelSpan.textContent = tile.label;
+
+      btn.appendChild(iconSpan);
+      btn.appendChild(labelSpan);
+
+      if (isStamped) {
+        const stampMark = document.createElement("span");
+        stampMark.className = "bingo-stamp-mark";
+        stampMark.setAttribute("aria-hidden", "true");
+        stampMark.textContent = "STAMPED";
+        btn.appendChild(stampMark);
+      }
+
+      btn.addEventListener("click", () => {
+        const beforeLines = evalRes.completedLines;
+        if (state.passport.stamps[tile.id]) {
+          delete state.passport.stamps[tile.id];
+        } else {
+          state.passport.stamps[tile.id] = true;
+        }
+        saveState();
+        const afterRes = WP.evaluateBingo(tiles, state.passport.stamps);
+        const gainedLine = afterRes.completedLines > beforeLines;
+        renderPassportSection(gainedLine || state.passport.stamps[tile.id] ? "happy" : "normal");
+
+        if (gainedLine) {
+          WP.launchConfetti();
+          showToast("🎉 빙고 " + afterRes.completedLines + "줄 완성! 정말 멋져요!");
+        } else if (state.passport.stamps[tile.id]) {
+          showToast("스탬프 꾹! (" + afterRes.stampedCount + "/16)");
+        }
+        if (typeof window.WH_TRACK === "function") {
+          window.WH_TRACK("bingo_stamp", {
+            country: state.country,
+            stamped: afterRes.stampedCount,
+            lines: afterRes.completedLines,
+          });
+        }
+      });
+
+      bingoGridEl.appendChild(btn);
+    });
+  }
+
+  function handleDownloadBingoCard() {
+    if (!window.WH_PASSPORT) return;
+    const WP = window.WH_PASSPORT;
+    const tiles = WP.getBingoTiles(state.country);
+    const evalRes = WP.evaluateBingo(tiles, state.passport.stamps);
+    const levelInfo = WP.getLevelInfo(evalRes.stampedCount, state.passport.missionsDone, getDepartureDiffDays());
+    WP.downloadBingoCard({
+      country: getCountryObj(state.country),
+      regionLabel: getRegionLabel(),
+      tiles,
+      stamps: state.passport.stamps,
+      evalResult: evalRes,
+      levelInfo,
+    });
+    showToast("빙고 카드 PNG 이미지를 저장했습니다!");
+    if (typeof window.WH_TRACK === "function") {
+      window.WH_TRACK("bingo_download", {
+        country: state.country,
+        stamped: evalRes.stampedCount,
+        lines: evalRes.completedLines,
+      });
+    }
+  }
+
   function renderAll() {
     applyTheme();
     applyFontSize();
@@ -2241,6 +2435,7 @@
     renderCountryInfo();
     renderRegionSection();
     renderBudgetSection();
+    renderPassportSection();
     renderProgress();
     renderNextUp();
     renderPhases();
@@ -2262,9 +2457,71 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
-  if (mobileQuizBtn) mobileQuizBtn.addEventListener("click", openQuizModal);
   if (mobileShareBtn) mobileShareBtn.addEventListener("click", shareCurrentLink);
   if (heroQuizBtn) heroQuizBtn.addEventListener("click", openQuizModal);
+  if (heroAlreadyHereBtn) {
+    heroAlreadyHereBtn.addEventListener("click", () => {
+      state.welcomeDismissed = true;
+      saveState();
+      if (welcomeHeroEl) welcomeHeroEl.hidden = true;
+      setActiveTab("passport");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast("워홀 여권과 4×4 라이프 빙고에 오신 걸 환영해요! 🛂");
+    });
+  }
+  if (quickPassportBtn) {
+    quickPassportBtn.addEventListener("click", () => {
+      setActiveTab("passport");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+  if (passportSetDateBtn) {
+    passportSetDateBtn.addEventListener("click", () => {
+      departureDateEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      window.setTimeout(() => departureDateEl.focus(), 250);
+      showToast("출국/입국 날짜를 선택하면 현지 D+N 일차가 자동으로 계산돼요!");
+    });
+  }
+  if (passportShareCardBtn) passportShareCardBtn.addEventListener("click", handleDownloadBingoCard);
+  if (downloadBingoBtn) downloadBingoBtn.addEventListener("click", handleDownloadBingoCard);
+  if (rollMissionBtn) {
+    rollMissionBtn.addEventListener("click", () => {
+      if (!window.WH_PASSPORT) return;
+      const next = window.WH_PASSPORT.pickMission(state.country, state.passport.currentMissionId);
+      state.passport.currentMissionId = next.id;
+      saveState();
+      renderPassportSection();
+    });
+  }
+  if (completeMissionBtn) {
+    completeMissionBtn.addEventListener("click", () => {
+      if (!window.WH_PASSPORT) return;
+      state.passport.missionsDone = (state.passport.missionsDone || 0) + 1;
+      const next = window.WH_PASSPORT.pickMission(state.country, state.passport.currentMissionId);
+      state.passport.currentMissionId = next.id;
+      saveState();
+      renderPassportSection("happy");
+      window.WH_PASSPORT.launchConfetti();
+      showToast("오늘의 미션 클리어! 정말 잘했어요 🎉");
+      if (typeof window.WH_TRACK === "function") {
+        window.WH_TRACK("mission_complete", {
+          country: state.country,
+          totalDone: state.passport.missionsDone,
+        });
+      }
+    });
+  }
+  if (resetBingoBtn) {
+    resetBingoBtn.addEventListener("click", () => {
+      if (!window.WH_PASSPORT) return;
+      if (!window.confirm("현재 국가의 빙고 스탬프를 초기화할까요?")) return;
+      const tiles = window.WH_PASSPORT.getBingoTiles(state.country);
+      tiles.forEach((t) => delete state.passport.stamps[t.id]);
+      saveState();
+      renderPassportSection();
+      showToast("빙고 스탬프를 깨끗이 비웠어요!");
+    });
+  }
   if (dismissWelcomeBtn) {
     dismissWelcomeBtn.addEventListener("click", () => {
       state.welcomeDismissed = true;
@@ -2320,6 +2577,7 @@
     state.departureDate = departureDateEl.value;
     saveState();
     renderDday();
+    renderPassportSection();
     renderNextUp();
     renderPhases();
   });
@@ -2476,6 +2734,7 @@
       customCity: state.customCity,
       activeTab: state.activeTab,
       selectedPhase: state.selectedPhase,
+      passport: normalizePassportState(null),
       budget: normalizeBudgetState(null),
     };
     openTips.clear();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "wh-v8";
+const CACHE_NAME = "wh-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./quiz.js",
   "./export-tools.js",
   "./country-maps.js",
+  "./passport.js",
   "./app.js",
   "./manifest.webmanifest",
   "./assets/icon-192.png",
