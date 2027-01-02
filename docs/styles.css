@@ -821,6 +821,24 @@ a:hover {
   border-top: 1px solid var(--border);
 }
 
+.sidebar-group-label {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 6px 8px 2px;
+  letter-spacing: 0.02em;
+}
+
+.sidebar-group-label:first-child {
+  padding-top: 0;
+}
+
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 5px 4px;
+}
+
 .sidebar-actions .btn {
   justify-content: flex-start;
   padding: 6px 8px;
@@ -829,36 +847,44 @@ a:hover {
 .checklist-main {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
 }
 
-/* Next Up Top 3 Card — Clean Apple Inset Surface */
+/* Compact Next-Up Focus Strip (1 item by default) */
 .next-up-card {
   border-left: 1px solid var(--border);
   background: var(--surface);
-  padding: 16px 18px;
+  padding: 10px 14px;
   box-shadow: var(--shadow-sm);
 }
 
 .next-up-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.next-up-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  min-width: 0;
 }
 
 .next-up-title {
   margin: 0;
-  font-size: 0.94rem;
-  font-weight: 800;
+  font-size: 0.86rem;
+  font-weight: 750;
   color: var(--text);
 }
 
 .next-up-sub {
-  margin: 2px 0 0;
-  font-size: 0.78rem;
+  margin: 0;
+  font-size: 0.74rem;
   color: var(--text-muted);
 }
 
@@ -868,15 +894,24 @@ a:hover {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+}
+
+.next-up-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .next-up-item {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 10px 12px;
-  border-radius: 12px;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 11px;
   background: var(--surface-subtle);
   border: 1px solid transparent;
   cursor: pointer;
@@ -1141,7 +1176,7 @@ a:hover {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 13px 16px;
+  padding: 11px 15px;
   border: 0;
   background: transparent;
   color: var(--text);
@@ -1258,12 +1293,58 @@ a:hover {
   background: color-mix(in srgb, var(--success-soft) 40%, var(--surface));
 }
 
+.phase-core-done {
+  padding: 14px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--success);
+  text-align: center;
+}
+
+.phase-subdrawer {
+  border-top: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface-subtle) 55%, var(--surface));
+}
+
+.phase-subdrawer-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 15px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.81rem;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.phase-subdrawer-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.phase-subdrawer.done-drawer .phase-subdrawer-btn {
+  color: var(--text-muted);
+}
+
+.phase-subdrawer .phase-list {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+
 .item-main {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 16px;
+  padding: 8px 14px;
 }
 
 .item-label {
@@ -3059,7 +3140,9 @@ a:hover {
     padding: 6px 10px;
   }
 
-  .phase-nav-bar { display: none; }
+  .phase-nav-bar,
+  .sidebar-group-label,
+  .sidebar-divider { display: none; }
 
   .sidebar-actions {
     flex-direction: row;
@@ -3232,6 +3315,8 @@ a:hover {
   .tab-panel[data-panel="passport"] { display: none !important; }
   .checklist-layout { display: block; }
   .phase-card.phase-hidden { display: block !important; }
-  .phase-card.collapsed .phase-list { display: block !important; }
+  .phase-card.collapsed .phase-list,
+  .phase-subdrawer .phase-list { display: block !important; }
+  .phase-subdrawer-btn { display: none !important; }
   .panel, .phase-card { box-shadow: none; border-color: #cbd5e1; break-inside: avoid; }
 }

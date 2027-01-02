@@ -275,14 +275,15 @@
         </aside>
 
         <div class="checklist-main">
-          <!-- Next Up Top 3 -->
+          <!-- Compact Next-Up Focus Strip (1 item by default, expandable) -->
           <section id="nextUpCard" class="panel next-up-card no-print" aria-label="지금 바로 할 일">
             <div class="next-up-header">
-              <div>
-                <h2 class="next-up-title">🎯 지금 바로 할 일 Top 3</h2>
-                <p id="nextUpSubtitle" class="next-up-sub">미완료 필수 항목 중 우선순위가 높은 순서입니다.</p>
+              <div class="next-up-title-row">
+                <h2 class="next-up-title">🎯 지금 바로 할 일</h2>
+                <span id="nextUpPhaseTag" class="badge badge-country" hidden></span>
+                <p id="nextUpSubtitle" class="next-up-sub">미완료 필수 항목 중 최우선 순서</p>
               </div>
-              <span id="nextUpPhaseTag" class="badge badge-country" hidden></span>
+              <button type="button" id="nextUpToggleBtn" class="mini-btn" hidden>+2개 더보기 ▾</button>
             </div>
             <ul id="nextUpList" class="next-up-list"></ul>
           </section>
